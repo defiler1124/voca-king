@@ -1,6 +1,6 @@
 /**
  * 스펠링 연습 게임 (Stage 4)
- * 1단계: 보고 3번 따라쓰기 + 기억해서 1번
+ * 1단계: 보고 1번 따라쓰기 + 기억해서 1번 (퀴즈)
  * 2단계: 글자 블록 맞추기
  *
  * 애니메이션: keyFly, popBurst, combo, praise, perfect
@@ -27,6 +27,9 @@ const ABC: Record<string, string> = {
   o:'oh', p:'pee', q:'cue', r:'are', s:'ess', t:'tee', u:'you',
   v:'vee', w:'double you', x:'ex', y:'why', z:'zee'
 };
+
+// 1단계에서 단어를 보고 따라 쓰는 횟수 (이후 퀴즈 1번)
+const PRACTICE_REPS = 1;
 
 interface SpellWord {
   w: string;
@@ -308,7 +311,7 @@ export default function SpellingGame({ words, dayId, onFinish, onBack, onFinalTe
   const [slotsDone, setSlotsDone] = useState(false);
 
   const currentWord = round[wordIdx];
-  const isQuizRep = rep === 3;
+  const isQuizRep = rep === PRACTICE_REPS;
 
   // 게임 시작
   useEffect(() => {
@@ -517,7 +520,7 @@ export default function SpellingGame({ words, dayId, onFinish, onBack, onFinalTe
           }
         }, waitTime + 1200);  // 전환 시간 늘림
       } else {
-        // 1,2,3번 반복에서도 칭찬 효과 (원본과 동일)
+        // 따라 쓰기 단계에서도 칭찬 효과 (원본과 동일)
         setTimeout(() => wordCelebrate(1), 350);
 
         setTimeout(() => {
@@ -760,7 +763,7 @@ export default function SpellingGame({ words, dayId, onFinish, onBack, onFinalTe
             <div className="sp-intro-emoji">🔤</div>
             <div className="sp-intro-title">스펠링 연습</div>
             <div className="sp-intro-desc">
-              단어를 보고 <b>3번</b> 따라 쓰고,<br/>
+              단어를 보고 <b>{PRACTICE_REPS}번</b> 따라 쓰고,<br/>
               뜻만 보고 <b>1번</b> 기억해서 써요!<br/>
               그 다음 글자 블록을 맞춰요!
             </div>
@@ -775,7 +778,7 @@ export default function SpellingGame({ words, dayId, onFinish, onBack, onFinalTe
             <div className="sp-intro-emoji">✏️</div>
             <div className="sp-intro-title">{roundNo > 1 ? `🔁 다시 도전 ${roundNo - 1}회차 · ` : ''}1단계</div>
             <div className="sp-intro-desc">
-              단어를 보고 <b>3번</b> 따라 쓰고,<br/>
+              단어를 보고 <b>{PRACTICE_REPS}번</b> 따라 쓰고,<br/>
               뜻만 보고 <b>1번</b> 기억해서 써요!
             </div>
             <div className="sp-intro-count">단어 {round.length}개</div>
@@ -823,9 +826,9 @@ export default function SpellingGame({ words, dayId, onFinish, onBack, onFinalTe
             </div>
 
             <div className="rep-dots">
-              {[0, 1, 2, 3].map(r => (
-                <span key={r} className={`${r < rep ? 'on' : ''}${r === rep ? ' cur' : ''}${r === 3 ? ' last' : ''}`}>
-                  {r < 3 ? r + 1 : 'quiz'}
+              {Array.from({ length: PRACTICE_REPS + 1 }, (_, r) => (
+                <span key={r} className={`${r < rep ? 'on' : ''}${r === rep ? ' cur' : ''}${r === PRACTICE_REPS ? ' last' : ''}`}>
+                  {r < PRACTICE_REPS ? r + 1 : 'quiz'}
                 </span>
               )).reduce((acc: React.ReactNode[], cur, i) => {
                 if (i > 0) acc.push(<i key={`sep-${i}`}>›</i>);
@@ -835,7 +838,7 @@ export default function SpellingGame({ words, dayId, onFinish, onBack, onFinalTe
             </div>
 
             <div className="sp-step">
-              <b>1단계</b> {isQuizRep ? '이번엔 뜻만 보고 기억해서 써요!' : `단어를 보고 똑같이 쳐요 (${rep + 1}/3)`}
+              <b>1단계</b> {isQuizRep ? '이번엔 뜻만 보고 기억해서 써요!' : `단어를 보고 똑같이 쳐요${PRACTICE_REPS > 1 ? ` (${rep + 1}/${PRACTICE_REPS})` : ''}`}
             </div>
 
             <div className="kb">
