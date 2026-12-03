@@ -108,6 +108,8 @@ public class SecurityConfig {
             "http://localhost:3000",       // 로컬 개발
             "http://localhost:5173",       // Vite 개발 서버
             "https://*.vercel.app",        // Vercel 배포
+            "https://flowenglish.co.kr",   // 학원 도메인
+            "https://www.flowenglish.co.kr",
             "https://*.netlify.app"        // Netlify 배포
         ));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
