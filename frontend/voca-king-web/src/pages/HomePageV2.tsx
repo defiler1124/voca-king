@@ -197,6 +197,7 @@ export default function HomePageV2() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [quizAttempts, setQuizAttempts] = useState<AttemptRequest[]>([]);
   const [shuffledQuizWords, setShuffledQuizWords] = useState<Word[]>([]);
+  const [quizRetry, setQuizRetry] = useState(false); // 틀린 문제만 다시 푸는 중
   const [showMusicPanel, setShowMusicPanel] = useState(false);
   const [seenCards, setSeenCards] = useState<Set<number>>(new Set());
   const [flashReplaying, setFlashReplaying] = useState(false); // 다시하기 모드
@@ -334,9 +335,12 @@ export default function HomePageV2() {
     setQuizAnswered(false); setSelectedAnswer(null);
   }, [allWordsInLevel]);
 
-  const startQuiz = useCallback(() => {
+  // retryWords가 있으면 그 단어(틀린 문제)만 다시 풀기
+  const startQuiz = useCallback((retryWords?: Word[]) => {
     if (!currentDay) return;
-    const shuffled = [...currentDay.words].sort(() => Math.random() - 0.5);
+    const isRetry = !!retryWords && retryWords.length > 0;
+    const shuffled = [...(isRetry ? retryWords : currentDay.words)].sort(() => Math.random() - 0.5);
+    setQuizRetry(isRetry);
     setShuffledQuizWords(shuffled); setQuizIndex(0); setQuizScore(0);
     setQuizFinished(false); setQuizConfetti(false); setQuizAnswered(false); setSelectedAnswer(null); setQuizAttempts([]);
     setTimeout(() => buildQuizQuestion(0, shuffled), 50);
@@ -364,10 +368,14 @@ export default function HomePageV2() {
         setQuizFinished(true);
         setQuizConfetti(true);  // 콘페티 시작
         setTimeout(() => setQuizConfetti(false), 4000);  // 4초 후 콘페티 종료
-        if (currentDay) saveQuizResult({ dayId: currentDay.id, correctCount: newScore, totalCount: shuffledQuizWords.length, attempts: newAttempts }).catch(() => {});
+        // 다시 풀기 라운드는 연습이므로 퀴즈 결과를 저장하지 않음 (첫 시험 결과만 통계에 반영)
+        if (currentDay && !quizRetry) saveQuizResult({ dayId: currentDay.id, correctCount: newScore, totalCount: shuffledQuizWords.length, attempts: newAttempts }).catch(() => {});
       }
     }, 1000);
   };
+
+  // 이번 라운드에서 틀린 단어
+  const wrongQuizWords = shuffledQuizWords.filter(w => quizAttempts.some(a => a.wordId === w.id && !a.correct));
 
   const scrollDays = (dir: 'left' | 'right') => { dayScrollRef.current?.scrollBy({ left: dir === 'left' ? -200 : 200, behavior: 'smooth' }); };
 
@@ -633,7 +641,7 @@ export default function HomePageV2() {
         <div className="v2-game-wrap">
           {!quizFinished ? (
             <>
-              <div className="v2-counter">{quizIndex + 1} / {shuffledQuizWords.length || currentDay.words.length}</div>
+              <div className="v2-counter">{quizRetry ? '틀린 문제 ' : ''}{quizIndex + 1} / {shuffledQuizWords.length || currentDay.words.length}</div>
               {shuffledQuizWords[quizIndex] && (
                 <>
                   <div className="v2-quiz-card">
@@ -676,8 +684,18 @@ export default function HomePageV2() {
               )}
               <div className="emoji">{quizScore === shuffledQuizWords.length ? '👑' : quizScore >= shuffledQuizWords.length * 0.8 ? '🎉' : '😊'}</div>
               <div className="score">{quizScore} / {shuffledQuizWords.length}</div>
-              <div className="msg">{quizScore === shuffledQuizWords.length ? '완벽해요!' : quizScore >= shuffledQuizWords.length * 0.8 ? '잘했어요!' : '다시 도전해요!'}</div>
-              <button className="v2-result-btn" onClick={startQuiz}>다시 도전</button>
+              <div className="msg">
+                {quizRetry && wrongQuizWords.length === 0 ? '틀린 문제를 모두 맞혔어요!'
+                  : quizScore === shuffledQuizWords.length ? '완벽해요!'
+                  : quizScore >= shuffledQuizWords.length * 0.8 ? '잘했어요!' : '다시 도전해요!'}
+              </div>
+              {wrongQuizWords.length > 0 ? (
+                <button className="v2-result-btn" onClick={() => startQuiz(wrongQuizWords)}>
+                  다시 도전 (틀린 {wrongQuizWords.length}문제)
+                </button>
+              ) : (
+                <button className="v2-result-btn" onClick={() => startQuiz()}>처음부터 다시</button>
+              )}
             </div>
           )}
         </div>
