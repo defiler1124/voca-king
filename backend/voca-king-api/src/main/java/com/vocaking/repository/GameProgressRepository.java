@@ -35,4 +35,7 @@ public interface GameProgressRepository extends JpaRepository<GameProgress, Long
      * 특정 사용자의 전체 진도 조회
      */
     List<GameProgress> findByUserId(Long userId);
+
+    /** 사용자의 모든 게임 진도 삭제 */
+    void deleteByUserId(Long userId);
 }
