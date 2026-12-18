@@ -28,6 +28,17 @@ const ABC: Record<string, string> = {
   v:'vee', w:'double you', x:'ex', y:'why', z:'zee'
 };
 
+// 패드(아이패드·안드로이드 태블릿) 여부: 패드에서는 화면 키보드를 크게 표시
+const IS_PAD = (() => {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent;
+  if (/iPad/.test(ua)) return true;
+  if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true; // iPadOS (Mac으로 표시됨)
+  if (/Android/.test(ua) && !/Mobile/.test(ua)) return true;                          // 안드로이드 태블릿
+  const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+  return !!coarse && Math.min(window.screen.width, window.screen.height) >= 600;
+})();
+
 // 1단계에서 단어를 보고 따라 쓰는 횟수 (이후 퀴즈 1번)
 const PRACTICE_REPS = 1;
 
@@ -841,7 +852,7 @@ export default function SpellingGame({ words, dayId, onFinish, onBack, onFinalTe
               <b>1단계</b> {isQuizRep ? '이번엔 뜻만 보고 기억해서 써요!' : `단어를 보고 똑같이 쳐요${PRACTICE_REPS > 1 ? ` (${rep + 1}/${PRACTICE_REPS})` : ''}`}
             </div>
 
-            <div className="kb">
+            <div className={`kb${IS_PAD ? ' pad' : ''}`}>
               {kbRows.map((row, ri) => (
                 <div key={ri} className="kb-row">
                   {row.split('').map(ch => (

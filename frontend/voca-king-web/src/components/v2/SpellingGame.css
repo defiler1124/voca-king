@@ -550,6 +550,31 @@
   animation: spShake 0.35s;
 }
 
+/* 패드: 화면 키보드 크게 */
+.kb.pad {
+  max-width: 680px;
+  gap: 10px;
+  padding: 14px 12px;
+  border-radius: 22px;
+}
+
+.kb.pad .kb-row {
+  gap: 8px;
+}
+
+.kb.pad .kb-key {
+  max-width: 60px;
+  height: 68px;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #d6c8f2;
+  font-size: 30px;
+}
+
+.kb.pad .kb-key:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #d6c8f2;
+}
+
 @keyframes spShake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-6px); }
