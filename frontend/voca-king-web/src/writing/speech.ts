@@ -13,9 +13,9 @@ export function saySentence(en: string): string {
   return PAST_READ.test(en) ? en.replace(/\bread\b/, 'red') : en;
 }
 
-/** 문장(또는 덩어리) 읽기. 끝날 때 resolve */
-export function speakText(text: string): Promise<void> {
-  return speak(text.indexOf(' ') > 0 ? saySentence(text) : text);
+/** 문장(또는 덩어리) 읽기. 끝날 때 resolve (slow: 따라 말하기 창에서 천천히, 원본 0.82배속) */
+export function speakText(text: string, slow = false): Promise<void> {
+  return speak(text.indexOf(' ') > 0 ? saySentence(text) : text, { slow });
 }
 
 export { stopSpeaking };

@@ -26,11 +26,12 @@ public class TtsController {
     /**
      * 텍스트를 음성으로 변환
      *
-     * GET /api/tts/speak?text=hello
+     * GET /api/tts/speak?text=hello (&slow=true 면 천천히)
      */
-    @Operation(summary = "텍스트 음성 변환", description = "영어 텍스트를 음성(MP3)으로 변환합니다")
+    @Operation(summary = "텍스트 음성 변환", description = "영어 텍스트를 음성(MP3)으로 변환합니다. 한 번 만든 음성은 DB에 저장해 재사용")
     @GetMapping("/speak")
-    public ResponseEntity<byte[]> speak(@RequestParam String text) {
+    public ResponseEntity<byte[]> speak(@RequestParam String text,
+                                        @RequestParam(defaultValue = "false") boolean slow) {
         if (!ttsService.isEnabled()) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                     .body(null);
@@ -40,13 +41,13 @@ public class TtsController {
             return ResponseEntity.badRequest().body(null);
         }
 
-        // 텍스트 길이 제한 (100자)
-        if (text.length() > 100) {
-            text = text.substring(0, 100);
+        // 텍스트 길이 제한 (라이팅 긴 문장까지)
+        if (text.length() > TtsService.MAX_TEXT_LENGTH) {
+            text = text.substring(0, TtsService.MAX_TEXT_LENGTH);
         }
 
         try {
-            byte[] audioData = ttsService.synthesize(text.trim());
+            byte[] audioData = ttsService.synthesize(text.trim(), slow);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.parseMediaType("audio/mpeg"));

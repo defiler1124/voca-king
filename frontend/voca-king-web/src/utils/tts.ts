@@ -24,7 +24,7 @@ const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 /**
  * 백엔드 TTS로 발음 재생 (Azure TTS)
  */
-const playWithBackendTts = (text: string): Promise<void> => {
+const playWithBackendTts = (text: string, slow = false): Promise<void> => {
   return new Promise((resolve) => {
     const token = localStorage.getItem('token');
     if (!token) {
@@ -40,7 +40,7 @@ const playWithBackendTts = (text: string): Promise<void> => {
 
     audioElement = new Audio();
 
-    fetch(`${API_BASE_URL}/api/tts/speak?text=${encodeURIComponent(text)}`, {
+    fetch(`${API_BASE_URL}/api/tts/speak?text=${encodeURIComponent(text)}${slow ? '&slow=true' : ''}`, {
       headers: {
         'Authorization': `Bearer ${token}`
       }
@@ -66,7 +66,7 @@ const playWithBackendTts = (text: string): Promise<void> => {
       })
       .catch(() => {
         useBackendTts = false;
-        playWithWebSpeech(text).then(resolve);
+        playWithWebSpeech(text, slow).then(resolve);
       });
 
     setTimeout(resolve, 10000);
@@ -149,7 +149,7 @@ const iosSpeechWorkaround = () => {
 /**
  * Web Speech API로 발음 재생 (폴백)
  */
-const playWithWebSpeech = (text: string): Promise<void> => {
+const playWithWebSpeech = (text: string, slow = false): Promise<void> => {
   return new Promise((resolve) => {
     if (!('speechSynthesis' in window)) {
       console.warn('Web Speech API not supported');
@@ -167,7 +167,7 @@ const playWithWebSpeech = (text: string): Promise<void> => {
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = isIOS ? 0.9 : 0.85;  // iOS는 약간 빠르게
+    utterance.rate = (isIOS ? 0.9 : 0.85) * (slow ? 0.85 : 1);  // iOS는 약간 빠르게, slow면 더 천천히
     utterance.pitch = 1;
     utterance.volume = 1;
 
@@ -208,14 +208,15 @@ const playWithWebSpeech = (text: string): Promise<void> => {
 /**
  * 영어 텍스트 발음 재생
  */
-export const speak = async (text: string): Promise<void> => {
+export const speak = async (text: string, options?: { slow?: boolean }): Promise<void> => {
+  const slow = options?.slow ?? false;  // 라이팅 따라 말하기: 천천히
   const my = ++speakSeq;
   duckHandler?.(true);
   try {
     if (useBackendTts) {
-      await playWithBackendTts(text);
+      await playWithBackendTts(text, slow);
     } else {
-      await playWithWebSpeech(text);
+      await playWithWebSpeech(text, slow);
     }
   } finally {
     // 연속 발음 중에는 마지막 발음이 끝날 때만 음악 복귀

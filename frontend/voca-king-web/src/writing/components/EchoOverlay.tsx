@@ -64,7 +64,7 @@ export default function EchoOverlay({ steps, micPromise, skipFirst, pauseBefore,
       setPhase('listen'); setHeard(''); setManual(false); setTalking(false);
       setStatus(i === from && !skipFirst ? <>👂 <b>Listen!</b></> : <>👂 <b>Listen again!</b></>);
       const cv = canvasRef.current; if (cv) cv.getContext('2d')?.clearRect(0, 0, cv.width, cv.height);
-      await speakText(steps[i].text);
+      await speakText(steps[i].text, true);  // 원본: 창 안에서는 천천히(0.82)
       if (!live()) return;
       await wait(450);
       if (!live()) return;
