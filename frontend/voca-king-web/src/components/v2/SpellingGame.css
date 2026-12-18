@@ -552,22 +552,22 @@
 
 /* 패드: 화면 키보드 크게 */
 .kb.pad {
-  max-width: 680px;
-  gap: 10px;
-  padding: 14px 12px;
-  border-radius: 22px;
+  max-width: 760px;
+  gap: 12px;
+  padding: 16px 14px;
+  border-radius: 24px;
 }
 
 .kb.pad .kb-row {
-  gap: 8px;
+  gap: 9px;
 }
 
 .kb.pad .kb-key {
-  max-width: 60px;
-  height: 68px;
-  border-radius: 14px;
+  max-width: 68px;
+  height: 78px;
+  border-radius: 16px;
   box-shadow: 0 4px 0 #d6c8f2;
-  font-size: 30px;
+  font-size: 34px;
 }
 
 .kb.pad .kb-key:active {
