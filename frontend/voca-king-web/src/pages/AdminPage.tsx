@@ -33,6 +33,38 @@ import type { AdminUser, UserStats, UserDetailStats, OverallStats, UserProgressR
 
 type AdminTab = 'levels' | 'days' | 'words' | 'users' | 'stats' | 'progress';
 
+// 회원·통계 목록 한 페이지당 인원
+const PAGE_SIZE = 20;
+
+/** 목록 페이지 이동 (이전 · 번호 · 다음) */
+function Pagination({ page, total, onChange }: { page: number; total: number; onChange: (page: number) => void }) {
+  const pages = Math.ceil(total / PAGE_SIZE);
+  if (pages <= 1) return null;
+  const btn = (active: boolean, disabled = false) => ({
+    minWidth: '36px',
+    padding: '8px 12px',
+    border: 'none',
+    borderRadius: '8px',
+    fontSize: '13px',
+    fontWeight: active ? 700 : 500,
+    background: active ? '#1B2A5B' : '#f0f0f0',
+    color: active ? '#fff' : disabled ? '#bbb' : '#333',
+    cursor: disabled ? 'default' : 'pointer',
+  });
+  const start = (page - 1) * PAGE_SIZE + 1;
+  const end = Math.min(page * PAGE_SIZE, total);
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', marginTop: '20px', flexWrap: 'wrap' }}>
+      <button style={btn(false, page === 1)} disabled={page === 1} onClick={() => onChange(page - 1)}>‹ 이전</button>
+      {Array.from({ length: pages }, (_, i) => i + 1).map(n => (
+        <button key={n} style={btn(n === page)} onClick={() => onChange(n)}>{n}</button>
+      ))}
+      <button style={btn(false, page === pages)} disabled={page === pages} onClick={() => onChange(page + 1)}>다음 ›</button>
+      <span style={{ marginLeft: '8px', fontSize: '13px', color: '#888' }}>{start}–{end} / {total}명</span>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const { user, logout } = useAuthStore();
   const {
@@ -71,6 +103,7 @@ export default function AdminPage() {
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
   const [showUserModal, setShowUserModal] = useState(false);
   const [newPassword, setNewPassword] = useState('');
+  const [usersPage, setUsersPage] = useState(1);
 
   // 학습 통계 상태
   const [userStats, setUserStats] = useState<UserStats[]>([]);
@@ -78,10 +111,20 @@ export default function AdminPage() {
   const [overallStats, setOverallStats] = useState<OverallStats | null>(null);
   const [loadingStats, setLoadingStats] = useState(false);
   const [showStatsModal, setShowStatsModal] = useState(false);
+  const [statsPage, setStatsPage] = useState(1);
+
+  // 삭제 등으로 인원이 줄어 현재 페이지가 없어지면 마지막 페이지로
+  const usersPageNow = Math.min(usersPage, Math.max(1, Math.ceil(users.length / PAGE_SIZE)));
+  const statsPageNow = Math.min(statsPage, Math.max(1, Math.ceil(userStats.length / PAGE_SIZE)));
+  const pagedUsers = users.slice((usersPageNow - 1) * PAGE_SIZE, usersPageNow * PAGE_SIZE);
+  const pagedUserStats = userStats.slice((statsPageNow - 1) * PAGE_SIZE, statsPageNow * PAGE_SIZE);
 
   // 게임 진도 상태
   const [usersProgress, setUsersProgress] = useState<UserProgressResponse[]>([]);
   const [selectedUserProgress, setSelectedUserProgress] = useState<ProgressDetailResponse[]>([]);
+  const [progressPage, setProgressPage] = useState(1);
+  const progressPageNow = Math.min(progressPage, Math.max(1, Math.ceil(usersProgress.length / PAGE_SIZE)));
+  const pagedUsersProgress = usersProgress.slice((progressPageNow - 1) * PAGE_SIZE, progressPageNow * PAGE_SIZE);
   const [selectedProgressUser, setSelectedProgressUser] = useState<UserProgressResponse | null>(null);
   const [loadingProgress, setLoadingProgress] = useState(false);
   const [showProgressModal, setShowProgressModal] = useState(false);
@@ -508,7 +551,7 @@ export default function AdminPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {users.map((u) => (
+                      {pagedUsers.map((u) => (
                         <tr key={u.id} style={{ borderBottom: '1px solid #eee' }}>
                           <td style={{ padding: '12px', fontWeight: 600 }}>{u.name}</td>
                           <td style={{ padding: '12px', color: '#666' }}>{u.username}</td>
@@ -607,6 +650,7 @@ export default function AdminPage() {
                       ))}
                     </tbody>
                   </table>
+                  <Pagination page={usersPageNow} total={users.length} onChange={setUsersPage} />
                 </div>
               )}
             </div>
@@ -675,7 +719,7 @@ export default function AdminPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {userStats.map((stat) => (
+                      {pagedUserStats.map((stat) => (
                         <tr key={stat.userId} style={{ borderBottom: '1px solid #eee' }}>
                           <td style={{ padding: '12px', fontWeight: 600 }}>{stat.userName}</td>
                           <td style={{ padding: '12px', textAlign: 'center' }}>{stat.totalAttempts}</td>
@@ -732,6 +776,7 @@ export default function AdminPage() {
                       )}
                     </tbody>
                   </table>
+                  <Pagination page={statsPageNow} total={userStats.length} onChange={setStatsPage} />
                 </div>
               )}
             </div>
@@ -780,7 +825,7 @@ export default function AdminPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {usersProgress.map((up) => (
+                      {pagedUsersProgress.map((up) => (
                         <tr key={up.userId} style={{ borderBottom: '1px solid #e9ecef' }}>
                           <td style={{ padding: '16px' }}>
                             <div style={{ fontWeight: 600, color: '#212529' }}>{up.name}</div>
@@ -865,6 +910,7 @@ export default function AdminPage() {
                       )}
                     </tbody>
                   </table>
+                  <Pagination page={progressPageNow} total={usersProgress.length} onChange={setProgressPage} />
                 </div>
               )}
             </div>
