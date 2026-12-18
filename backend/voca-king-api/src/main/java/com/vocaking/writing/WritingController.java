@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +21,7 @@ import java.util.List;
 public class WritingController {
 
     private final WritingContentService contentService;
+    private final WritingProgressService progressService;
 
     /**
      * 레벨 목록
@@ -40,5 +43,41 @@ public class WritingController {
     @GetMapping("/levels/{lv}/days/{day}")
     public ResponseEntity<JsonNode> getDay(@PathVariable int lv, @PathVariable int day) {
         return ResponseEntity.ok(contentService.getDay(lv, day));
+    }
+
+    /**
+     * 내 진도
+     *
+     * GET /api/writing/progress
+     */
+    @Operation(summary = "내 라이팅 진도", description = "기록이 있는 Day의 문법·따라 말하기·셀프테스트 진도")
+    @GetMapping("/progress")
+    public ResponseEntity<List<WritingDto.DayProgress>> getMyProgress(@AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(progressService.getMyProgress(userDetails.getUsername()));
+    }
+
+    /**
+     * STEP 1 문법포인트 학습 완료
+     *
+     * POST /api/writing/progress/{lv}/{day}/grammar
+     */
+    @Operation(summary = "문법포인트 학습 완료")
+    @PostMapping("/progress/{lv}/{day}/grammar")
+    public ResponseEntity<Void> markGrammarRead(@PathVariable int lv, @PathVariable int day,
+                                                @AuthenticationPrincipal UserDetails userDetails) {
+        progressService.markGrammarRead(userDetails.getUsername(), lv, day);
+        return ResponseEntity.ok().build();
+    }
+
+    /**
+     * STEP 2 문장 따라 말하기 완료 (문장마다 처음 한 번 1코인)
+     *
+     * POST /api/writing/progress/{lv}/{day}/said/{idx}
+     */
+    @Operation(summary = "따라 말하기 완료", description = "문장마다 처음 한 번만 1코인 지급")
+    @PostMapping("/progress/{lv}/{day}/said/{idx}")
+    public ResponseEntity<WritingDto.SaidResponse> markSaid(@PathVariable int lv, @PathVariable int day, @PathVariable int idx,
+                                                            @AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(progressService.markSaid(userDetails.getUsername(), lv, day, idx));
     }
 }

@@ -6,28 +6,28 @@
  * - CSS는 전부 .writing-king 안으로 한정 (writing-king.css)
  * - authStore는 읽기만 한다
  */
-import { createContext, useContext, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
-import { getWritingLevels, type WritingLevelSummary } from './api';
+import { getWritingLevels, getWritingProgress, type WritingDayProgress, type WritingLevelSummary } from './api';
 import { getMyWallet, type Wallet } from '../services/pointApi';
+import { WritingContext, dayKey, emptyDay } from './state';
 import Lobby from './screens/Lobby';
 import GroupScreen from './screens/GroupScreen';
 import StageScreen from './screens/StageScreen';
 import DayHub from './screens/DayHub';
+import StudyScreen from './screens/StudyScreen';
 import './writing-king.css';
 
 const FONT_LINK_ID = 'writing-king-fonts';
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Noto+Serif+KR:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap';
-
-const LevelsContext = createContext<WritingLevelSummary[]>([]);
-export const useWritingLevels = () => useContext(LevelsContext);
 
 export default function WritingKingApp() {
   const { user } = useAuthStore();
   const [levels, setLevels] = useState<WritingLevelSummary[] | null>(null);
   const [error, setError] = useState(false);
   const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [progress, setProgress] = useState<Record<string, WritingDayProgress>>({});
 
   // 원본과 같은 글꼴 (라이팅에 들어올 때만 추가)
   useEffect(() => {
@@ -49,9 +49,24 @@ export default function WritingKingApp() {
 
   useEffect(() => {
     getWritingLevels().then(setLevels).catch(() => setError(true));
+    getWritingProgress()
+      .then(list => setProgress(Object.fromEntries(list.map(p => [dayKey(p.lv, p.day), p]))))
+      .catch(() => {});  // 진도를 못 불러와도 학습은 가능
     // 코인은 못 불러오거나 형식이 달라도 학습은 계속
     getMyWallet().then(w => { if (typeof w?.earned === 'number') setWallet(w); }).catch(() => {});
   }, []);
+
+  const patchDay = useCallback((lv: number, day: number, patch: Partial<WritingDayProgress>) => {
+    setProgress(prev => {
+      const k = dayKey(lv, day);
+      return { ...prev, [k]: { ...(prev[k] ?? emptyDay(lv, day)), ...patch } };
+    });
+  }, []);
+
+  const state = useMemo(
+    () => ({ levels: levels ?? [], progress, wallet, setWallet, patchDay }),
+    [levels, progress, wallet, patchDay],
+  );
 
   return (
     <div className="writing-king">
@@ -64,7 +79,7 @@ export default function WritingKingApp() {
               <b>{user?.name}</b>
             </div>
             {wallet && (
-              <div className="wk-coinbig" aria-label={`Total Coins ${wallet.earned}`}>
+              <div className="wk-coinbig" id="wk-coinbig" aria-label={`Total Coins ${wallet.earned}`}>
                 <span className="wk-coin" aria-hidden="true">🪙</span>
                 <b>{wallet.earned.toLocaleString()}</b>
                 <small>Total Coins</small>
@@ -80,15 +95,16 @@ export default function WritingKingApp() {
         ) : !levels ? (
           <p className="wk-muted wk-center">불러오는 중…</p>
         ) : (
-          <LevelsContext.Provider value={levels}>
+          <WritingContext.Provider value={state}>
             <Routes>
               <Route index element={<Lobby />} />
               <Route path="group/:g" element={<GroupScreen />} />
               <Route path="stage/:lv" element={<StageScreen />} />
               <Route path="stage/:lv/day/:day" element={<DayHub />} />
+              <Route path="stage/:lv/day/:day/study/:tab" element={<StudyScreen />} />
               <Route path="*" element={<Navigate to="/writing-king" replace />} />
             </Routes>
-          </LevelsContext.Provider>
+          </WritingContext.Provider>
         )}
       </main>
 

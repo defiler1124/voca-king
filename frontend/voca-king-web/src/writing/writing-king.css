@@ -5,6 +5,8 @@
  */
 
 .writing-king {
+  --primary: #4da3ff; --primary-dark: #2e8ae6; --blue: #ff8a3d; --blue-dark: #f0701a;
+  --green-dark: #1f9e69; --yellow: #ffd84d;
   --bg: #0B0D1A; --bg-glow: #1B2150; --panel: #151933; --panel-2: #1C2142; --line: #2A3062;
   --ink: #EEF0FF; --ink-2: #A6ACD8; --ink-3: #6F76A8;
   --gold: #FFC94A; --ok: #36E0A2; --bad: #FF5E7E; --on-accent: #0B0D1A;
@@ -172,6 +174,138 @@
 .writing-king .wk-hubcard.wk-ta { background: linear-gradient(135deg, color-mix(in srgb, var(--bad) 12%, var(--panel)), var(--panel) 70%); }
 .writing-king .wk-hubcard.wk-ta .wk-ht { color: var(--bad); }
 
+/* ----- Day 허브: 완료 표시 · 버튼 ----- */
+.writing-king a.wk-hubcard { transition: transform .1s, border-color .1s; }
+.writing-king a.wk-hubcard:hover { transform: translateY(-2px); border-color: var(--accent); }
+.writing-king .wk-hubcard.wk-done { border: 2px solid var(--ok); }
+.writing-king .wk-hubcard.wk-done .wk-hs { color: var(--ok); }
+.writing-king .wk-dayclear { text-align: center; font-weight: 700; font-size: 14px; padding: 10px 12px; border-radius: 14px; color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.writing-king .wk-btn { display: block; text-align: center; border-radius: 14px; padding: 14px 18px; font-weight: 700; font-size: 15px; background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 55%, #000); }
+.writing-king .wk-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 55%, #000); }
+.writing-king .wk-tile.wk-clear { background: linear-gradient(160deg, var(--soft), var(--panel) 65%); }
+.writing-king .wk-tile.wk-clear .wk-dn { color: var(--accent); }
+.writing-king .wk-sr b { color: var(--gold); font-weight: 400; }
+.writing-king .wk-gms i.wk-on { background: var(--accent); color: var(--on-accent); }
+.writing-king .wk-gcard.wk-allclear { border-color: var(--gold); }
+
+/* ----- 학습 탭 ----- */
+.writing-king .wk-tabs { display: flex; gap: 6px; }
+.writing-king .wk-tab { flex: 1; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); border-radius: 999px; padding: 9px 4px; font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; font-family: var(--f-body); }
+.writing-king .wk-tab-step { font-family: var(--f-hud); font-size: 10.5px; letter-spacing: .08em; margin-right: 4px; opacity: .75; }
+.writing-king .wk-tab.wk-active { background: var(--accent); color: var(--on-accent); border-color: transparent; box-shadow: 0 0 0 3px var(--soft); }
+.writing-king .wk-tab.wk-soon { opacity: .55; }
+.writing-king .wk-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 120; background: var(--panel); color: var(--ink); border: 1px solid var(--gold); border-radius: 12px; padding: 12px 18px; font-weight: 600; font-size: 14.5px; box-shadow: 0 10px 30px -10px #000; }
+
+/* ----- 학습 카드 (원본 .card · .big-btn, 다크 테마) ----- */
+.writing-king .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin-bottom: 16px; }
+.writing-king .big-btn { width: 100%; border: none; border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 14px; font-family: var(--f-body); }
+.writing-king .big-btn.check { background: var(--g2); color: var(--on-accent); box-shadow: 0 4px 0 color-mix(in srgb, var(--g2) 55%, #000); }
+.writing-king .big-btn:active { transform: translateY(3px); }
+.writing-king .wk-go-speak { text-align: center; }
+
+/* ----- STEP 1 문법포인트 (원본 문법 HTML의 클래스) ----- */
+.writing-king .wk-grammar h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 16.5px; color: var(--primary-dark); font-family: 'Baloo 2', 'Noto Sans KR', sans-serif; }
+.writing-king .wk-grammar p { font-size: 14.5px; line-height: 1.7; color: var(--ink); margin: 0 0 8px; }
+.writing-king .wk-grammar p:last-child { margin-bottom: 0; }
+.writing-king .wk-grammar ul { color: var(--ink); }
+.writing-king .wk-grammar table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 6px 0; }
+.writing-king .wk-grammar th, .writing-king .wk-grammar td { border: 2px solid color-mix(in srgb, #1a89ff 42%, var(--line)); padding: 9px; text-align: left; vertical-align: top; }
+.writing-king .wk-grammar th { background: color-mix(in srgb, #1a8cff 16%, var(--panel)); color: var(--primary-dark); font-weight: 800; }
+.writing-king .formula { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+.writing-king .formula-chip { padding: 9px 14px; border-radius: 14px; font-weight: 800; font-size: 15px; color: #fff; }
+.writing-king .formula-chip.who { background: #b98cff; }
+.writing-king .formula-chip.be { background: var(--primary); }
+.writing-king .formula-chip.what { background: var(--blue); }
+.writing-king .plus { font-weight: 800; color: var(--ink-2); font-size: 16px; }
+.writing-king .rule-example { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: color-mix(in srgb, #1a7fff 16%, var(--panel)); border-radius: 14px; padding: 10px 12px; font-size: 14.5px; font-weight: 700; margin: 6px 0; }
+.writing-king .rule-example small { display: block; font-weight: 600; color: var(--ink-2); margin-top: 2px; }
+.writing-king .mini-play { flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--blue); color: #fff; font-size: 15px; cursor: pointer; box-shadow: 0 3px 8px rgba(255, 138, 61, .4); }
+.writing-king .mini-play.playing { background: var(--blue-dark); transform: scale(1.08); }
+.writing-king .steps-flow { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 12px 0; }
+.writing-king .step-item { width: 100%; display: flex; align-items: center; gap: 10px; background: color-mix(in srgb, #1a8cff 16%, var(--panel)); border-radius: 14px; padding: 11px 16px; font-weight: 800; font-size: 14.5px; color: var(--primary-dark); }
+.writing-king .step-num { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
+.writing-king .step-arrow { color: var(--ink-2); font-size: 15px; font-weight: 800; }
+.writing-king .compare-pair { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.writing-king .pair-tag { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 8px; margin-right: 6px; }
+.writing-king .pair-tag.pos { background: color-mix(in srgb, #3cc98a 18%, var(--panel)); color: var(--green-dark); }
+.writing-king .pair-tag.neg { background: color-mix(in srgb, #ff8a3d 18%, var(--panel)); color: var(--blue-dark); }
+.writing-king .km { color: #e8590c; font-weight: 800; font-size: .9em; margin-left: 2px; }
+.writing-king .vq { display: inline-block; background: color-mix(in srgb, #ffb91a 16%, var(--panel)); color: color-mix(in srgb, #ffa11a 60%, var(--ink)); font-size: 11px; font-weight: 800; border-radius: 8px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; }
+
+/* ----- STEP 2 따라 말하기 ----- */
+.writing-king .progress-bar { height: 14px; background: color-mix(in srgb, #1a89ff 16%, var(--panel)); border-radius: 10px; overflow: hidden; margin-top: 12px; }
+.writing-king .progress-fill { height: 100%; background: linear-gradient(90deg, var(--yellow), var(--primary)); width: 0%; transition: width .4s; border-radius: 10px; }
+.writing-king .wk-mission { margin: 10px 0 0; font-weight: 700; color: var(--ok); }
+.writing-king .sentence-card { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+.writing-king .sentence-text { flex: 1; }
+.writing-king .sentence-text .en { font-size: 17.5px; font-weight: 800; }
+.writing-king .sentence-text .ko { font-size: 14px; color: var(--ink-2); margin-top: 3px; }
+.writing-king .say-main {
+  flex-shrink: 0; align-self: center; width: 66px; min-height: 78px; border: none; border-radius: 20px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 4px;
+  background: linear-gradient(180deg, #ff8ab8, #ff4f8b); color: #fff; box-shadow: 0 4px 0 #c42c64, 0 6px 14px rgba(224, 48, 111, .3); font-family: inherit;
+}
+.writing-king .say-main .sm-ic { font-size: 24px; line-height: 1; }
+.writing-king .say-main .sm-tx { font-size: 11.5px; font-weight: 900; line-height: 1.2; text-align: center; }
+.writing-king .say-main:active { transform: translateY(3px); box-shadow: 0 1px 0 #c42c64; }
+.writing-king .say-main.playing { filter: brightness(1.1); transform: scale(1.05); }
+.writing-king .sentence-card.said .say-main { background: linear-gradient(180deg, #8fdc6a, #4bb543); box-shadow: 0 4px 0 #2f8a2b; }
+.writing-king .mc-stamp {
+  position: absolute; right: 80px; top: 50%; width: 74px; height: 74px; margin-top: -37px; border-radius: 50%; border: 4px double #e03131; color: #e03131;
+  display: none; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-16deg); pointer-events: none; opacity: .75;
+  background: transparent; font-family: 'Baloo 2', 'Noto Sans KR', sans-serif; line-height: 1; box-shadow: inset 0 0 0 2px rgba(224, 49, 49, .25);
+}
+.writing-king .mc-stamp .mc-top { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+.writing-king .mc-stamp .mc-mid { font-size: 19px; font-weight: 900; letter-spacing: 1px; border-top: 2px solid #e03131; border-bottom: 2px solid #e03131; padding: 2px 4px; margin: 3px 0; }
+.writing-king .mc-stamp .mc-bot { font-size: 7px; font-weight: 800; font-family: 'Noto Sans KR', sans-serif; }
+.writing-king .sentence-card.said .mc-stamp { display: flex; }
+.writing-king .sentence-card.stamping .mc-stamp { animation: wk-mcStamp .55s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes wk-mcStamp { 0% { transform: rotate(-16deg) scale(2.6); opacity: 0; } 55% { transform: rotate(-16deg) scale(.92); opacity: .95; } 75% { transform: rotate(-16deg) scale(1.06); } 100% { transform: rotate(-16deg) scale(1); opacity: .75; } }
+.writing-king .wk-float { position: absolute; right: 12px; top: 6px; font-family: var(--f-hud); font-weight: 700; color: var(--gold); animation: wk-floatUp 1s ease-out forwards; pointer-events: none; }
+@keyframes wk-floatUp { from { transform: translateY(6px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-24px); opacity: 0; } }
+.writing-king .wk-confetti { position: fixed; top: -30px; font-size: 22px; pointer-events: none; z-index: 700; animation: wk-fall linear forwards; }
+@keyframes wk-fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+/* ----- 듣고 따라 말하기 창 (원본 say-ov, 다크 테마) ----- */
+.writing-king .say-ov { position: fixed; inset: 0; z-index: 600; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--bg) 70%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.writing-king .say-card { position: relative; width: 100%; max-width: 420px; background: color-mix(in srgb, #ffd91a 16%, var(--panel)); border: 1px solid var(--line); border-radius: 30px; padding: 46px 18px 18px; text-align: center; box-shadow: 0 20px 50px -20px #000; animation: wk-sayIn .4s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes wk-sayIn { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+.writing-king .say-card.listen { background: color-mix(in srgb, #1a87ff 16%, var(--panel)); }
+.writing-king .say-card.say { background: color-mix(in srgb, #ff1a75 16%, var(--panel)); }
+.writing-king .say-x { position: absolute; top: 10px; right: 12px; z-index: 5; border: none; background: color-mix(in srgb, #cba74d 16%, var(--panel)); color: color-mix(in srgb, #cb914d 60%, var(--ink)); width: 36px; height: 36px; border-radius: 50%; font-weight: 900; cursor: pointer; font-size: 15px; }
+.writing-king .say-rep { position: absolute; top: 12px; left: 12px; z-index: 5; border: 2px solid color-mix(in srgb, #764dcb 42%, var(--line)); background: var(--panel); color: #a898ff; border-radius: 18px; padding: 6px 12px; font-weight: 900; font-size: .9em; cursor: pointer; font-family: inherit; }
+.writing-king .say-rep.flash { animation: wk-sayPop .35s ease-out; }
+@keyframes wk-sayPop { 0% { transform: scale(.8); } 70% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.writing-king .say-st { font-size: 1.25em; font-weight: 900; color: var(--ink-2); margin: 8px 0 6px; min-height: 1.6em; }
+.writing-king .say-card.say .say-st { color: #ff7ab0; }
+.writing-king .say-card.listen .say-st { color: #6fb2ff; }
+.writing-king .say-dots { display: flex; gap: 8px; justify-content: center; margin: 6px 0 4px; }
+.writing-king .say-dots i { width: 14px; height: 14px; border-radius: 50%; background: color-mix(in srgb, #cbaa4d 16%, var(--panel)); transition: all .2s; }
+.writing-king .say-dots i.cur { background: #7fc8ff; transform: scale(1.2); }
+.writing-king .say-dots i.on { background: #4bb543; }
+.writing-king .echo-sent { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px 4px 6px; text-align: center; }
+.writing-king .echo-sent b { font-size: 25px; line-height: 1.3; color: color-mix(in srgb, #4d4dcb 40%, var(--ink)); font-weight: 900; }
+.writing-king .echo-sent b .ck-on { color: #ff5d93; background: color-mix(in srgb, #ff1a7c 16%, var(--panel)); border-radius: 8px; padding: 0 3px; }
+.writing-king .echo-sent b .ck-off { color: var(--ink-3); }
+.writing-king .echo-sent small { font-size: 15px; color: var(--ink-2); font-weight: 800; }
+.writing-king .echo-step { font-size: 13px; font-weight: 900; color: #a48cff; margin-bottom: 2px; min-height: 1em; }
+.writing-king .mic-box { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px auto 0; }
+.writing-king .mic-big { width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, #ff1a76 16%, var(--panel)), #ff4f8b 60%, #e0306f); box-shadow: 0 7px 0 #b81e57, 0 12px 26px rgba(224, 48, 111, .4); display: flex; align-items: center; justify-content: center; transition: transform .1s; }
+.writing-king .mic-big svg { width: 44px; height: 44px; fill: #fff; stroke: #fff; }
+.writing-king .mic-box.on .mic-big { animation: wk-micPulse 1s ease-in-out infinite; background: radial-gradient(circle at 35% 30%, #ff8a8a, #ff2d2d 60%, #c80000); box-shadow: 0 7px 0 #8f0000, 0 0 0 10px rgba(255, 60, 60, .18); }
+@keyframes wk-micPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.writing-king .mic-box.good .mic-big { background: radial-gradient(circle at 35% 30%, #a8f08a, #43c22c 60%, #2a9a18); box-shadow: 0 7px 0 #1f7a10; animation: none; }
+.writing-king .mic-box.talk .mic-big { transform: scale(1.15); }
+.writing-king .mic-wave { width: 100%; height: 56px; display: block; }
+.writing-king .mic-heard { min-height: 22px; font-size: 14px; color: var(--ink-2); font-weight: 800; text-align: center; }
+.writing-king .mic-yay { display: inline-block; font-size: 24px; color: #ff5d93; animation: wk-sayPop .45s ease-out; }
+.writing-king .vw-ok { border: none; border-radius: 999px; padding: 9px 20px; font-weight: 900; font-size: 15px; cursor: pointer; background: linear-gradient(180deg, #8fdc6a, #4bb543); color: #fff; box-shadow: 0 3px 0 #2f8a2b; font-family: inherit; }
+.writing-king .echo-done { margin-top: 8px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.writing-king .say-btn { border: none; border-radius: 16px; padding: 11px 16px; font-weight: 900; font-size: 15px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+.writing-king .say-btn.mic { background: linear-gradient(180deg, #ff8ab8, #ff4f8b); color: #fff; box-shadow: 0 3px 0 #c42c64; }
+.writing-king .say-btn.ck { background: linear-gradient(180deg, #ffb066, #ff8a3d); color: #fff; box-shadow: 0 3px 0 #d9661a; }
+.writing-king .say-btn:active { transform: translateY(2px); box-shadow: none; }
+
 /* ----- 하단 ----- */
 .writing-king .wk-foot { text-align: center; padding: 20px 16px 32px; color: var(--ink-3); font-size: 12px; }
 .writing-king .wk-foot-brand { font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
@@ -180,4 +314,10 @@
 @media (max-width: 480px) {
   .writing-king .wk-grades { grid-template-columns: repeat(2, 1fr); }
   .writing-king .wk-gname { font-size: 19px; }
+  .writing-king .wk-tab { font-size: 12.5px; }
+  .writing-king .wk-tab-step { display: none; }
+  .writing-king .echo-sent b { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .writing-king .wk-confetti { display: none; }
 }

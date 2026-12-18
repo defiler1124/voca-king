@@ -2,13 +2,13 @@
  * 그룹 화면: 그룹 안의 스테이지 카드 목록 (원본 gkGroup)
  */
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { useWritingLevels } from '../WritingKingApp';
+import { useWriting, levelStats } from '../state';
 import { GROUPS, stageNo } from '../groups';
 import WkNav from '../components/WkNav';
 
 export default function GroupScreen() {
   const { g } = useParams();
-  const levels = useWritingLevels();
+  const { levels, progress } = useWriting();
   const group = GROUPS.find(x => x.id === g);
   if (!group) return <Navigate to="/writing-king" replace />;
   const gl = levels.filter(l => l.group === group.id);
@@ -24,22 +24,20 @@ export default function GroupScreen() {
 
       <div className="wk-grades">
         {gl.map(l => {
-          const total = l.days.length;
-          const cleared = 0; // 진도 저장은 다음 단계에서 연결
-          const stars = 0;
+          const s = levelStats(l, progress);
           return (
             <Link
               key={l.lv}
               to={`/writing-king/stage/${l.lv}`}
-              className="wk-gcard"
+              className={`wk-gcard${s.cleared >= s.total ? ' wk-allclear' : ''}`}
               style={{ ['--g' as string]: l.color }}
               aria-label={`${group.name} 스테이지 ${stageNo(l, levels)} Day 목록 보기`}
             >
               <span className="wk-stno">스테이지<b>{stageNo(l, levels)}</b></span>
               <span className="wk-gl">{l.emoji} {l.desc}</span>
-              <span className="wk-gp"><span>{cleared}/{total}</span><span className="wk-st">★{stars}</span></span>
-              <span className="wk-gcbar"><i style={{ width: `${cleared / total * 100}%` }} /></span>
-              <span className="wk-go">Day {total}개 ▶</span>
+              <span className="wk-gp"><span>{s.cleared}/{s.total}</span><span className="wk-st">★{s.stars}</span></span>
+              <span className="wk-gcbar"><i style={{ width: `${s.cleared / s.total * 100}%` }} /></span>
+              <span className="wk-go">Day {s.total}개 ▶</span>
             </Link>
           );
         })}

@@ -102,6 +102,24 @@ public class PointService {
         return new PointDto.WalletResponse(wallet.getCoins(), wallet.getEarned());
     }
 
+    /**
+     * 학습 보상 지급 (예: 따라 말하기 1문장 1코인)
+     * 쓸 수 있는 코인과 누적 코인을 함께 늘리고 내역을 남김
+     */
+    public PointDto.WalletResponse award(User user, int amount, PointHistory.Source source, String reason) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("보상 코인은 1 이상이어야 합니다");
+        }
+        getOrCreateWallet(user);
+        PointWallet wallet = walletRepository.findByUserIdForUpdate(user.getId()).orElseThrow();
+        wallet.setCoins(wallet.getCoins() + amount);
+        wallet.setEarned(wallet.getEarned() + amount);
+        historyRepository.save(PointHistory.builder()
+                .user(user).amount(amount).balanceAfter(wallet.getCoins())
+                .source(source).reason(reason).build());
+        return new PointDto.WalletResponse(wallet.getCoins(), wallet.getEarned());
+    }
+
     /** 관리자: 최근 내역 50건 */
     @Transactional(readOnly = true)
     public List<PointDto.HistoryResponse> getHistory(Long userId) {

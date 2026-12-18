@@ -3,12 +3,12 @@
  */
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
-import { useWritingLevels } from '../WritingKingApp';
+import { useWriting, levelStats } from '../state';
 import { GROUPS, callName } from '../groups';
 
 export default function Lobby() {
   const { user } = useAuthStore();
-  const levels = useWritingLevels();
+  const { levels, progress } = useWriting();
   const totalDays = levels.reduce((a, l) => a + l.days.length, 0);
 
   return (
@@ -28,10 +28,9 @@ export default function Lobby() {
 
       <div className="wk-groups">
         {GROUPS.map(g => {
+          let cleared = 0, total = 0, stars = 0;
           const gl = levels.filter(l => l.group === g.id);
-          const total = gl.reduce((a, l) => a + l.days.length, 0);
-          const cleared = 0; // 진도 저장은 다음 단계에서 연결
-          const stars = 0;
+          gl.forEach(l => { const s = levelStats(l, progress); cleared += s.cleared; total += s.total; stars += s.stars; });
           return (
             <Link key={g.id} to={`group/${g.id}`} className={`wk-gbtn wk-g-${g.id}`}>
               <span className="wk-gic" dangerouslySetInnerHTML={{ __html: g.icon }} />

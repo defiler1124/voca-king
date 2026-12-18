@@ -57,3 +57,38 @@ export const getWritingDay = async (lv: number, day: number): Promise<WritingDay
   const response = await api.get<WritingDay>(`/writing/levels/${lv}/days/${day}`);
   return response.data;
 };
+
+/* ---------- 진도 ---------- */
+
+/** 내 Day 진도 (said: 따라 말하기를 마친 문장 순서, 0부터) */
+export interface WritingDayProgress {
+  lv: number;
+  day: number;
+  grammarRead: boolean;
+  said: number[];
+  spellPassed: boolean;
+  blockPassed: boolean;
+  done: boolean;
+  stars: number;
+}
+
+export interface SaidResponse {
+  saidCount: number;
+  coinAwarded: number;
+  coins: number;
+  earned: number;
+}
+
+export const getWritingProgress = async (): Promise<WritingDayProgress[]> => {
+  const response = await api.get<WritingDayProgress[]>('/writing/progress');
+  return response.data;
+};
+
+export const markGrammarRead = async (lv: number, day: number): Promise<void> => {
+  await api.post(`/writing/progress/${lv}/${day}/grammar`);
+};
+
+export const markSaid = async (lv: number, day: number, idx: number): Promise<SaidResponse> => {
+  const response = await api.post<SaidResponse>(`/writing/progress/${lv}/${day}/said/${idx}`);
+  return response.data;
+};
