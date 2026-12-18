@@ -30,40 +30,10 @@ import {
 } from '../services/api';
 import type { Word, Level, Day } from '../types';
 import type { AdminUser, UserStats, UserDetailStats, OverallStats, UserProgressResponse, ProgressDetailResponse } from '../services/api';
+import Pagination, { PAGE_SIZE } from './admin/Pagination';
+import PointsTab from './admin/PointsTab';
 
-type AdminTab = 'levels' | 'days' | 'words' | 'users' | 'stats' | 'progress';
-
-// 회원·통계 목록 한 페이지당 인원
-const PAGE_SIZE = 20;
-
-/** 목록 페이지 이동 (이전 · 번호 · 다음) */
-function Pagination({ page, total, onChange }: { page: number; total: number; onChange: (page: number) => void }) {
-  const pages = Math.ceil(total / PAGE_SIZE);
-  if (pages <= 1) return null;
-  const btn = (active: boolean, disabled = false) => ({
-    minWidth: '36px',
-    padding: '8px 12px',
-    border: 'none',
-    borderRadius: '8px',
-    fontSize: '13px',
-    fontWeight: active ? 700 : 500,
-    background: active ? '#1B2A5B' : '#f0f0f0',
-    color: active ? '#fff' : disabled ? '#bbb' : '#333',
-    cursor: disabled ? 'default' : 'pointer',
-  });
-  const start = (page - 1) * PAGE_SIZE + 1;
-  const end = Math.min(page * PAGE_SIZE, total);
-  return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', marginTop: '20px', flexWrap: 'wrap' }}>
-      <button style={btn(false, page === 1)} disabled={page === 1} onClick={() => onChange(page - 1)}>‹ 이전</button>
-      {Array.from({ length: pages }, (_, i) => i + 1).map(n => (
-        <button key={n} style={btn(n === page)} onClick={() => onChange(n)}>{n}</button>
-      ))}
-      <button style={btn(false, page === pages)} disabled={page === pages} onClick={() => onChange(page + 1)}>다음 ›</button>
-      <span style={{ marginLeft: '8px', fontSize: '13px', color: '#888' }}>{start}–{end} / {total}명</span>
-    </div>
-  );
-}
+type AdminTab = 'levels' | 'days' | 'words' | 'users' | 'stats' | 'progress' | 'points';
 
 export default function AdminPage() {
   const { user, logout } = useAuthStore();
@@ -481,6 +451,7 @@ export default function AdminPage() {
           { key: 'users', label: '👥 회원', color: '#9B59B6' },
           { key: 'stats', label: '📈 통계', color: '#3498DB' },
           { key: 'progress', label: '🎮 게임진도', color: '#27AE60' },
+          { key: 'points', label: '🪙 코인', color: '#F39C12' },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -915,6 +886,9 @@ export default function AdminPage() {
               )}
             </div>
           )}
+
+          {/* 코인 관리 */}
+          {activeTab === 'points' && <PointsTab />}
 
           {/* 레벨 관리 */}
           {activeTab === 'levels' && (

@@ -1,0 +1,101 @@
+/**
+ * 라이팅킹 앱 (/writing-king/**)
+ *
+ * 보카킹과 분리 원칙:
+ * - 라이팅 코드는 src/writing/ 에만 둔다 (App.tsx에서 React.lazy로 이 경로에 들어갈 때만 불러옴)
+ * - CSS는 전부 .writing-king 안으로 한정 (writing-king.css)
+ * - authStore는 읽기만 한다
+ */
+import { createContext, useContext, useEffect, useState } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useAuthStore } from '../stores/authStore';
+import { getWritingLevels, type WritingLevelSummary } from './api';
+import { getMyWallet, type Wallet } from '../services/pointApi';
+import Lobby from './screens/Lobby';
+import GroupScreen from './screens/GroupScreen';
+import StageScreen from './screens/StageScreen';
+import DayHub from './screens/DayHub';
+import './writing-king.css';
+
+const FONT_LINK_ID = 'writing-king-fonts';
+const FONT_URL = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Noto+Serif+KR:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap';
+
+const LevelsContext = createContext<WritingLevelSummary[]>([]);
+export const useWritingLevels = () => useContext(LevelsContext);
+
+export default function WritingKingApp() {
+  const { user } = useAuthStore();
+  const [levels, setLevels] = useState<WritingLevelSummary[] | null>(null);
+  const [error, setError] = useState(false);
+  const [wallet, setWallet] = useState<Wallet | null>(null);
+
+  // 원본과 같은 글꼴 (라이팅에 들어올 때만 추가)
+  useEffect(() => {
+    if (!document.getElementById(FONT_LINK_ID)) {
+      const link = document.createElement('link');
+      link.id = FONT_LINK_ID;
+      link.rel = 'stylesheet';
+      link.href = FONT_URL;
+      document.head.appendChild(link);
+    }
+  }, []);
+
+  // 탭 제목 (나갈 때 원래대로)
+  useEffect(() => {
+    const prev = document.title;
+    document.title = 'Writing King';
+    return () => { document.title = prev; };
+  }, []);
+
+  useEffect(() => {
+    getWritingLevels().then(setLevels).catch(() => setError(true));
+    // 코인은 못 불러오거나 형식이 달라도 학습은 계속
+    getMyWallet().then(w => { if (typeof w?.earned === 'number') setWallet(w); }).catch(() => {});
+  }, []);
+
+  return (
+    <div className="writing-king">
+      <header className="wk-hud">
+        <div className="wk-hud-in">
+          <p className="wk-brand">Writing King<span>by 플로우어학원</span></p>
+          <div className="wk-hudr">
+            <div className="wk-player">
+              <span className="wk-plabel">플레이어:</span>
+              <b>{user?.name}</b>
+            </div>
+            {wallet && (
+              <div className="wk-coinbig" aria-label={`Total Coins ${wallet.earned}`}>
+                <span className="wk-coin" aria-hidden="true">🪙</span>
+                <b>{wallet.earned.toLocaleString()}</b>
+                <small>Total Coins</small>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="wk-main">
+        {error ? (
+          <p className="wk-muted wk-center">학습 내용을 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>
+        ) : !levels ? (
+          <p className="wk-muted wk-center">불러오는 중…</p>
+        ) : (
+          <LevelsContext.Provider value={levels}>
+            <Routes>
+              <Route index element={<Lobby />} />
+              <Route path="group/:g" element={<GroupScreen />} />
+              <Route path="stage/:lv" element={<StageScreen />} />
+              <Route path="stage/:lv/day/:day" element={<DayHub />} />
+              <Route path="*" element={<Navigate to="/writing-king" replace />} />
+            </Routes>
+          </LevelsContext.Provider>
+        )}
+      </main>
+
+      <footer className="wk-foot">
+        <div className="wk-foot-brand">👑 Writing King by 플로우어학원</div>
+        <div className="wk-foot-legal">© 2026 플로우어학원. All Rights Reserved.</div>
+      </footer>
+    </div>
+  );
+}

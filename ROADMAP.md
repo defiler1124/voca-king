@@ -849,12 +849,15 @@ voca-king/
 - [ ] 원본 HTML에서 `LEVELS` 추출 스크립트 작성 (원본이 갱신될 때 다시 쓸 수 있게)
 
 ## Writing Phase 1: 공통 포인트·아바타 (2-3일)
-- [ ] `point_wallets`, `point_history`, `avatar_owned`, `avatar_equipped` 엔티티/API
-- [ ] 지갑 조회(지갑이 없으면 입학 선물 100코인으로 생성, `point_history`에 1회 기록), 아이템 구매(가격 검증·잔액 차감), 착용 변경 API
-- [ ] 관리자용 지갑 조회·지급/차감 API (사유 필수)
-- [ ] 회원 삭제 시 포인트 데이터 삭제
+- [x] `point_wallets`, `point_history` 엔티티/API (2026-12-18, `com.vocaking.point`)
+- [ ] `avatar_owned`, `avatar_equipped` 엔티티/API
+- [x] 지갑 조회(지갑이 없으면 입학 선물 100코인으로 생성, `point_history`에 1회 기록) — `GET /api/points/me`
+- [ ] 아이템 구매(가격 검증·잔액 차감), 착용 변경 API
+- [x] 관리자용 지갑 조회·지급/차감 API (사유 필수) + 관리자 화면 "🪙 코인" 탭 (지급은 보유·누적 증가, 차감은 보유만 감소, 최근 내역 50건)
+- [x] 회원 삭제 시 포인트 데이터 삭제
 
 ## Writing Phase 2: 콘텐츠 DB + 가져오기 (2-3일)
+> 2026-12-18: 1차는 DB 대신 `resources/writing/levels.json`(원본 추출) + `GET /api/writing/levels`, `/levels/{lv}/days/{day}`로 제공 (보카킹 DB와 분리). 관리자 콘텐츠 편집이 필요해지면 DB로 이전
 - [ ] `writing_levels`, `writing_days`, `writing_sentences`, `writing_quiz_items` 엔티티
 - [ ] 추출한 JSON을 DB에 넣는 초기화 (`DataInitializer`처럼 비어 있을 때만)
 - [ ] 콘텐츠 조회 API: 레벨 목록, 레벨별 Day 목록, Day 상세(문법 HTML·문장·퀴즈)

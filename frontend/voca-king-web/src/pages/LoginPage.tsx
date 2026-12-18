@@ -2,7 +2,8 @@
  * 로그인 페이지 - V2 숲/지도 테마
  */
 import { useState, useEffect, FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { writingReturnPath } from '../writing/returnPath';
 import { useAuthStore } from '../stores/authStore';
 import '../styles/v2-theme.css';
 
@@ -15,6 +16,7 @@ export default function LoginPage() {
   const [focusField, setFocusField] = useState<string | null>(null);
   const { login, isLoading, error, clearError } = useAuthStore();
   const navigate = useNavigate();
+  const location = useLocation();
 
   // 저장된 로그인 정보 불러오기
   useEffect(() => {
@@ -46,7 +48,10 @@ export default function LoginPage() {
         localStorage.removeItem(REMEMBER_KEY);
       }
 
-      if (user?.role === 'ADMIN') {
+      const writingPath = writingReturnPath(location.state);
+      if (writingPath) {
+        navigate(writingPath, { replace: true });  // 라이팅킹 주소로 왔던 경우만
+      } else if (user?.role === 'ADMIN') {
         navigate('/admin');
       } else {
         navigate('/');

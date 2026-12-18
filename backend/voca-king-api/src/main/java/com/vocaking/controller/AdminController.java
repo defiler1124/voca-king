@@ -2,6 +2,7 @@ package com.vocaking.controller;
 
 import com.vocaking.dto.LearningDto.*;
 import com.vocaking.entity.User;
+import com.vocaking.point.PointService;
 import com.vocaking.repository.GameProgressRepository;
 import com.vocaking.repository.QuizResultRepository;
 import com.vocaking.repository.UserRepository;
@@ -34,6 +35,7 @@ public class AdminController {
     private final WordAttemptRepository wordAttemptRepository;
     private final QuizResultRepository quizResultRepository;
     private final GameProgressRepository gameProgressRepository;
+    private final PointService pointService;
 
     /**
      * 전체 사용자 목록 조회
@@ -139,6 +141,7 @@ public class AdminController {
         wordAttemptRepository.deleteByUserId(userId);
         quizResultRepository.deleteByUserId(userId);
         gameProgressRepository.deleteByUserId(userId);
+        pointService.deleteByUserId(userId);
         // 사용자 삭제
         userRepository.deleteById(userId);
         return ResponseEntity.ok().build();

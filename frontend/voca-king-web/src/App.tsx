@@ -3,8 +3,8 @@
  *
  * 라우팅 설정 및 인증 상태 관리
  */
-import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from './stores/authStore';
 import { initTTS } from './utils/tts';
 
@@ -14,6 +14,11 @@ import RegisterPage from './pages/RegisterPage';
 import HomePage from './pages/HomePage';
 import HomePageV2 from './pages/HomePageV2';
 import AdminPage from './pages/AdminPage';
+import WritingErrorBoundary from './writing/WritingErrorBoundary';
+import { writingReturnPath } from './writing/returnPath';
+
+// 라이팅킹: /writing-king 에 들어갈 때만 코드를 불러옴 (보카킹 사용자는 내려받지 않음)
+const WritingKingApp = lazy(() => import('./writing/WritingKingApp'));
 
 /**
  * Protected Route 컴포넌트
@@ -21,13 +26,14 @@ import AdminPage from './pages/AdminPage';
  */
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { token, user, checkAuth } = useAuthStore();
+  const location = useLocation();
 
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
 
   if (!token) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
   // 인증 확인 중
@@ -48,9 +54,10 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
  */
 function PublicRoute({ children }: { children: React.ReactNode }) {
   const { token } = useAuthStore();
+  const location = useLocation();
 
   if (token) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={writingReturnPath(location.state) ?? '/'} replace />;
   }
 
   return <>{children}</>;
@@ -97,6 +104,20 @@ function App() {
           element={
             <ProtectedRoute>
               <AdminPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 라이팅킹 (보카킹과 분리된 별도 앱) */}
+        <Route
+          path="/writing-king/*"
+          element={
+            <ProtectedRoute>
+              <WritingErrorBoundary>
+                <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0B0D1A' }} />}>
+                  <WritingKingApp />
+                </Suspense>
+              </WritingErrorBoundary>
             </ProtectedRoute>
           }
         />
