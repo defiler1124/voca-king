@@ -25,7 +25,7 @@ const FONT_LINK_ID = 'writing-king-fonts';
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Noto+Serif+KR:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap';
 
 export default function WritingKingApp() {
-  const { user } = useAuthStore();
+  const { user, logout } = useAuthStore();
   const [levels, setLevels] = useState<WritingLevelSummary[] | null>(null);
   const [error, setError] = useState(false);
   const [wallet, setWallet] = useState<Wallet | null>(null);
@@ -91,6 +91,7 @@ export default function WritingKingApp() {
             <div className="wk-player">
               <span className="wk-plabel">플레이어:</span>
               <b>{user?.name}</b>
+              <button type="button" className="wk-logout" onClick={() => { if (window.confirm('로그아웃할까요?')) logout(); }}>로그아웃</button>
             </div>
             {wallet && (
               <Link to="/writing-king/coins" className="wk-coinbig" id="wk-coinbig" aria-label={`Total Coins ${wallet.earned} · 코인 획득법 보기`}>

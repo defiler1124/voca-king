@@ -385,3 +385,8 @@
 .writing-king .wk-rt small { font-size: 12.5px; color: var(--ink-3); }
 .writing-king .wk-rc { display: flex; align-items: center; gap: 5px; font-family: var(--f-hud); font-weight: 700; font-size: 18px; color: var(--gold); white-space: nowrap; }
 .writing-king .wk-rc .wk-coin { font-size: 16px; }
+
+/* ----- 로그아웃 (상단 오른쪽) ----- */
+.writing-king .wk-player { align-items: center; }
+.writing-king .wk-logout { margin-left: 8px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-3); font-family: var(--f-body); font-size: 12px; font-weight: 600; cursor: pointer; min-height: 28px; }
+.writing-king .wk-logout:hover { color: var(--ink); border-color: var(--ink-3); }
