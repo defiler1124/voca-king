@@ -27,6 +27,10 @@ public class WritingProgressService {
     static final int SAY_COIN = 1;
     /** 오답 기록 보관 한도 (학생 × 레벨) */
     static final int MAX_WRONG_LOGS = 1500;
+    /** 셀프테스트 보상 (원본 규칙): 정답 1코인, 5콤보마다 +5, Day 완료 새 별 1개당 10 */
+    static final int ANSWER_COIN = 1, COMBO_N = 5, COMBO_COIN = 5, STAR_COIN = 10;
+    /** 한 문항을 한 단계에서 맞힐 수 있는 최대 횟수 (첫 라운드·바로 재도전·복수전) */
+    static final int MAX_CORRECT_PER_ITEM = 3;
 
     private final WritingDayProgressRepository progressRepository;
     private final WritingSaidRepository saidRepository;
@@ -112,10 +116,37 @@ public class WritingProgressService {
         if (req.wrongs() != null && !req.wrongs().isEmpty()) {
             saveWrongs(user, lv, day, sentenceCount, req.wrongs());
         }
+
+        // 코인: 브라우저가 보낸 정답·콤보 수는 이 단계에서 가능한 최대치로 제한 (부정 방지)
+        int items = "spell".equals(stage) ? spellItemCount(lv, day) : sentenceCount;
+        int correct = Math.max(0, Math.min(req.correct() == null ? 0 : req.correct(), items * MAX_CORRECT_PER_ITEM));
+        int combos = Math.max(0, Math.min(req.combos() == null ? 0 : req.combos(), (correct + COMBO_N - 1) / COMBO_N));
+        int newStars = "write".equals(stage) ? Math.max(0, stars - prevStars) : 0;
+        int coinAwarded = correct * ANSWER_COIN + combos * COMBO_COIN + newStars * STAR_COIN;
+        PointDto.WalletResponse wallet;
+        if (coinAwarded > 0) {
+            String reason = String.format("셀프테스트 Lv%d Day %d %s · 정답 %d%s%s", lv, day, STAGE_NAMES.get(stage), correct,
+                    combos > 0 ? " · 콤보 " + combos : "", newStars > 0 ? " · 새 별 " + newStars : "");
+            wallet = pointService.award(user, coinAwarded, PointHistory.Source.WRITING, reason);
+        } else {
+            var w = pointService.getOrCreateWallet(user);
+            wallet = new PointDto.WalletResponse(w.getCoins(), w.getEarned());
+        }
         List<Integer> said = saidRepository.findByUserId(user.getId()).stream()
                 .filter(s -> s.getLevelNo() == lv && s.getDayNo() == day)
                 .map(WritingSaid::getSentenceIdx).sorted().toList();
-        return new WritingDto.StageResponse(toDto(lv, day, p, said), stars, prevStars);
+        return new WritingDto.StageResponse(toDto(lv, day, p, said), stars, prevStars, coinAwarded, wallet.coins(), wallet.earned());
+    }
+
+    private static final Map<String, String> STAGE_NAMES = Map.of("spell", "①", "block", "② 블록", "write", "③ 쓰기");
+
+    /** ① 단계 문항 수: 문법 퀴즈가 있으면 퀴즈 수, 없으면 스펠링 덩어리 수 */
+    private int spellItemCount(int lv, int day) {
+        var d = contentService.getDay(lv, day);
+        if (d.has("q") && d.get("q").size() > 0) return d.get("q").size();
+        int chunks = 0;
+        for (var s : d.get("s")) chunks += s.has("sk") && s.get("sk").size() > 0 ? s.get("sk").size() : 1;
+        return chunks;
     }
 
     /** STEP 1 문법포인트 학습 완료 */

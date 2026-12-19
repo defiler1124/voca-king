@@ -28,12 +28,16 @@ public class WritingDto {
      * stage: spell(① 퀴즈·스펠링) / block(②) / write(③)
      * firstCorrect·total: 처음 라운드에서 한 번에 맞힌 수 / 전체 (write의 별 계산)
      * spellMiss: 스펠링에서 틀린 덩어리별 횟수, quizMiss: 퀴즈에서 틀린 문제 수
+     * correct: 이 단계에서 맞힌 횟수(정답 1코인), combos: 5콤보 보너스 횟수(+5코인)
      */
     public record StageRequest(String stage, Integer firstCorrect, Integer total, List<WrongItem> wrongs,
-                               Map<String, Integer> spellMiss, Integer quizMiss) {}
+                               Map<String, Integer> spellMiss, Integer quizMiss, Integer correct, Integer combos) {}
 
-    /** 단계 통과 결과 (write: stars 이번 별, prevStars 이전 최고 별) */
-    public record StageResponse(DayProgress progress, int stars, int prevStars) {}
+    /**
+     * 단계 통과 결과
+     * stars 이번 별, prevStars 이전 최고 별 (write) / coinAwarded 이번에 받은 코인, coins·earned 바뀐 지갑
+     */
+    public record StageResponse(DayProgress progress, int stars, int prevStars, int coinAwarded, int coins, int earned) {}
 
     /** 따라 말하기 결과 (이번에 받은 코인과 바뀐 지갑) */
     public record SaidResponse(int saidCount, int coinAwarded, int coins, int earned) {}

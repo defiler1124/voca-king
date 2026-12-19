@@ -114,12 +114,19 @@ export interface StageRequest {
   wrongs?: WrongItem[];
   spellMiss?: Record<string, number>;
   quizMiss?: number;
+  /** 이 단계에서 맞힌 횟수 (정답 1코인) · 5콤보 보너스 횟수 (+5코인) — 서버가 상한으로 검증 */
+  correct?: number;
+  combos?: number;
 }
 
 export interface StageResponse {
   progress: WritingDayProgress;
   stars: number;
   prevStars: number;
+  /** 이번 단계에서 받은 코인 (정답 + 콤보 + 새 별) */
+  coinAwarded: number;
+  coins: number;
+  earned: number;
 }
 
 export const passStage = async (lv: number, day: number, req: StageRequest): Promise<StageResponse> => {

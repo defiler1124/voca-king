@@ -52,7 +52,7 @@ export default function DayHub() {
         <Link to={`${base}/study/test`} className={`wk-hubcard wk-ta${done ? ' wk-done' : ''}`}>
           <span className="wk-hk">STEP 3</span>
           <span className="wk-ht">셀프테스트</span>
-          <span className="wk-hd">{summary.hasQuiz ? '문법 확인 퀴즈' : '문장 spelling 연습'} → 블록 게임 → 쓰기 집중</span>
+          <span className="wk-hd">{summary.hasQuiz ? '문법 확인 퀴즈' : '문장 spelling 연습'} → 블록 게임 → 쓰기 집중 · 정답 1개 1코인</span>
           <span className="wk-hs">{done ? <><span className="wk-mini-stars">{[1, 2, 3].map(k => <b key={k} className={k <= (p?.stars ?? 0) ? 'on' : ''}>★</b>)}</span> PASS</> : p?.blockPassed ? '쓰기 집중 남음' : p?.spellPassed ? '블록 게임 남음' : '아직 도전 전'}</span>
         </Link>
       </div>

@@ -19,6 +19,9 @@ export default function Lobby() {
           오늘도 신나게 라이팅 한 판! 🎮
         </h1>
         <p className="wk-muted wk-small">아바타와 함께 쑥쑥 자라는 내 영작 실력 🌱</p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Link to="coins" className="wk-coinguide"><span className="wk-coin" aria-hidden="true">🪙</span> 코인 획득법</Link>
+        </div>
       </section>
 
       <div className="wk-sec-h">

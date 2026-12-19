@@ -7,7 +7,7 @@
  * - authStore는 읽기만 한다
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { getWritingLevels, getWritingProgress, type WritingDayProgress, type WritingLevelSummary } from './api';
 import { getMyWallet, type Wallet } from '../services/pointApi';
@@ -17,6 +17,8 @@ import GroupScreen from './screens/GroupScreen';
 import StageScreen from './screens/StageScreen';
 import DayHub from './screens/DayHub';
 import StudyScreen from './screens/StudyScreen';
+import CoinGuide from './screens/CoinGuide';
+import { COIN_EVENT } from './test/coins';
 import './writing-king.css';
 
 const FONT_LINK_ID = 'writing-king-fonts';
@@ -56,6 +58,18 @@ export default function WritingKingApp() {
     getMyWallet().then(w => { if (typeof w?.earned === 'number') setWallet(w); }).catch(() => {});
   }, []);
 
+  // 셀프테스트 정답·콤보 코인: 화면 숫자를 바로 올리고, 단계 통과 때 서버 값으로 맞춤
+  const [bumpN, setBumpN] = useState(0);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const n = (e as CustomEvent<number>).detail;
+      setWallet(w => (w ? { coins: w.coins + n, earned: w.earned + n } : w));
+      setBumpN(k => k + 1);
+    };
+    window.addEventListener(COIN_EVENT, on);
+    return () => window.removeEventListener(COIN_EVENT, on);
+  }, []);
+
   const patchDay = useCallback((lv: number, day: number, patch: Partial<WritingDayProgress>) => {
     setProgress(prev => {
       const k = dayKey(lv, day);
@@ -79,11 +93,11 @@ export default function WritingKingApp() {
               <b>{user?.name}</b>
             </div>
             {wallet && (
-              <div className="wk-coinbig" id="wk-coinbig" aria-label={`Total Coins ${wallet.earned}`}>
+              <Link to="/writing-king/coins" className="wk-coinbig" id="wk-coinbig" aria-label={`Total Coins ${wallet.earned} · 코인 획득법 보기`}>
                 <span className="wk-coin" aria-hidden="true">🪙</span>
-                <b>{wallet.earned.toLocaleString()}</b>
+                <b key={bumpN} className={bumpN ? 'wk-bump' : undefined}>{wallet.earned.toLocaleString()}</b>
                 <small>Total Coins</small>
-              </div>
+              </Link>
             )}
           </div>
         </div>
@@ -102,6 +116,7 @@ export default function WritingKingApp() {
               <Route path="stage/:lv" element={<StageScreen />} />
               <Route path="stage/:lv/day/:day" element={<DayHub />} />
               <Route path="stage/:lv/day/:day/study/:tab" element={<StudyScreen />} />
+              <Route path="coins" element={<CoinGuide />} />
               <Route path="*" element={<Navigate to="/writing-king" replace />} />
             </Routes>
           </WritingContext.Provider>

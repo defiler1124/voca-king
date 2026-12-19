@@ -12,6 +12,8 @@ import { comboFx, fireConfetti, keyFly, wordCelebrate } from './effects';
 interface Props {
   sentences: WritingSentence[];
   onPass: (result: { first: number; chunks: number; miss: Record<string, number> }) => void;
+  /** 덩어리 완성·안 보고 쓰다 틀림마다 (코인·콤보) */
+  onAnswer?: (ok: boolean, el?: Element | null) => void;
 }
 
 const KB_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
@@ -46,7 +48,7 @@ interface Game {
   firstTry: number; chunks: number; miss: Record<string, number>;
 }
 
-export default function SpellStage({ sentences, onPass }: Props) {
+export default function SpellStage({ sentences, onPass, onAnswer }: Props) {
   const [, render] = useReducer((x: number) => x + 1, 0);
   const G = useRef<Game>({
     started: false, si: 0, ci: 0, rep: 0, phase: 'type', locked: true,
@@ -121,6 +123,7 @@ export default function SpellStage({ sentences, onPass }: Props) {
         sayChunk(cur().text, cur().s.en);
         if (!blind) { wordCelebrate(1, slotsRef.current, cardRef.current); later(() => { G.rep++; setupRep(); }, 1300); return; }
         const clean = !G.chunkBad; G.chunks++; if (clean) G.firstTry++;
+        onAnswer?.(true, slotsRef.current);
         wordCelebrate(clean ? 2 : 1, slotsRef.current, cardRef.current);
         later(() => nextChunk(clean), 1500);
       }, 250);
@@ -136,6 +139,7 @@ export default function SpellStage({ sentences, onPass }: Props) {
       // 안 보고 쓰다 틀림 → 정답을 잠깐 보여 주고 다시 보고 2번
       const { text } = cur();
       G.locked = true; G.chunkBad = true; G.streak = 0; G.miss[text] = (G.miss[text] || 0) + 1;
+      onAnswer?.(false);
       G.showModelAll = true; G.peek = ti; G.stepMsg = 'fail'; G.shakeN++; render();
       later(() => { G.rep = 0; setupRep(); later(() => sayChunk(cur().text, cur().s.en), 300); }, 2200);
     }

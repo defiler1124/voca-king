@@ -13,11 +13,13 @@ interface Props {
   topic: string;
   items: WritingQuizItem[];
   onPass: (result: { first: number; n: number; miss: number }) => void;
+  /** 정답·오답마다 (코인·콤보) */
+  onAnswer?: (ok: boolean, el?: Element | null) => void;
 }
 
 const PRAISE = ['정답이에요!', '완벽해요!', '잘했어요!', '최고예요!'];
 
-export default function QuizStage({ topic, items, onPass }: Props) {
+export default function QuizStage({ topic, items, onPass, onAnswer }: Props) {
   const n = items.length;
   const [queue, setQueue] = useState(() => shuffle(items.map((_, i) => i)));
   const [pos, setPos] = useState(0);
@@ -37,7 +39,7 @@ export default function QuizStage({ topic, items, onPass }: Props) {
   const ok = picked === q.a;
   const last = pos + 1 >= queue.length;
 
-  const pick = (o: string) => {
+  const pick = (o: string, el?: Element | null) => {
     if (answered) return;
     setPicked(o);
     if (o === q.a) {
@@ -45,10 +47,12 @@ export default function QuizStage({ topic, items, onPass }: Props) {
       setSolvedRound(s => s.map((v, i) => (i === idx ? round : v)));
       setPraise(PRAISE[Math.floor(Math.random() * PRAISE.length)]);
       SFX.ok();
+      onAnswer?.(true, el);
     } else {
       setPending(p => [...p, idx]);
       setMiss(m => m + 1);
       SFX.bad();
+      onAnswer?.(false);
       setShake(s => s + 1);
     }
   };
@@ -96,7 +100,7 @@ export default function QuizStage({ topic, items, onPass }: Props) {
         )}
         <div className={`wkt-choices${q.k === 'pick' || opts.some(o => o.length > 14) ? ' wkt-wide' : ''}`}>
           {opts.map(o => (
-            <button key={o} className={`wkt-choice${answered && o === q.a ? ' wkt-right' : ''}${answered && o === picked && o !== q.a ? ' wkt-bad' : ''}`} disabled={answered} onClick={() => pick(o)}>
+            <button key={o} className={`wkt-choice${answered && o === q.a ? ' wkt-right' : ''}${answered && o === picked && o !== q.a ? ' wkt-bad' : ''}`} disabled={answered} onClick={e => pick(o, e.currentTarget)}>
               {o}
             </button>
           ))}

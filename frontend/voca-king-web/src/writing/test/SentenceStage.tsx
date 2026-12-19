@@ -27,6 +27,8 @@ interface Props {
   topic: string;
   sentences: WritingSentence[];
   onPass: (r: SentenceResult) => void;
+  /** 정답·오답마다 (코인·콤보) */
+  onAnswer?: (ok: boolean, el?: Element | null) => void;
 }
 
 type Feedback =
@@ -37,7 +39,7 @@ type Feedback =
 const PRAISE = ['완벽해요!', '정답이에요!', '최고예요!', '멋져요!', '잘했어요!'];
 const STAGE_NAME = { block: '🧩 ② 블록 게임', write: '✏️ ③ 쓰기 집중' };
 
-export default function SentenceStage({ stage, topic, sentences, onPass }: Props) {
+export default function SentenceStage({ stage, topic, sentences, onPass, onAnswer }: Props) {
   const n = sentences.length;
   const [queue, setQueue] = useState(() => shuffle(sentences.map((_, i) => i)));
   const [pos, setPos] = useState(0);
@@ -91,6 +93,7 @@ export default function SentenceStage({ stage, topic, sentences, onPass }: Props
       setSolvedRound(sr => sr.map((v, i) => (i === idx ? round : v)));
     }
     SFX.ok();
+    onAnswer?.(true, document.querySelector('.writing-king .wkt-test-ko'));
     setFeedback({ kind: 'ok', retried, praise: PRAISE[Math.floor(Math.random() * PRAISE.length)] });
   };
 
@@ -101,7 +104,7 @@ export default function SentenceStage({ stage, topic, sentences, onPass }: Props
     if (!user.trim()) { inputRef.current?.focus(); return; }
     if (isCorrect(user, s)) { markRight(false); return; }
     setPending(p => [...p, idx]);
-    SFX.bad(); setShakeN(k => k + 1);
+    SFX.bad(); onAnswer?.(false); setShakeN(k => k + 1);
     const types = classifyErrors(user, s);
     record(user, types, 'type');
     const diff = bestDiff(user, s);
@@ -119,7 +122,7 @@ export default function SentenceStage({ stage, topic, sentences, onPass }: Props
     // 블록 오답 (원본 judgeTileWrong)
     const first = tries === 0;
     setTries(t => t + 1);
-    SFX.bad(); setShakeN(k => k + 1);
+    SFX.bad(); onAnswer?.(false); setShakeN(k => k + 1);
     if (first) {
       setPending(p => [...p, idx]);
       let types = classifyErrors(user, s).filter(t => t !== 'case' && t !== 'punct');

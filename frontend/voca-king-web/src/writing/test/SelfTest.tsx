@@ -2,16 +2,18 @@
  * STEP 3 셀프테스트 (원본 renderGameStart · spellComplete · quizNext 완료 · finishStage · renderDayComplete)
  * ①(Lv9~12 문법 확인 퀴즈 / Lv1~8 문장 spelling) → ② 블록 게임 → ③ 쓰기 집중 → Day 완료
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { passStage, type StageRequest, type WritingDay } from '../api';
+import { getMyWallet } from '../../services/pointApi';
 import { dayKey, emptyDay, useWriting } from '../state';
 import type { WritingLevelSummary } from '../api';
 import { stageName } from '../groups';
 import { ERR, type ErrType } from './grading';
 import { SFX } from './sfx';
 import { fireConfetti } from './effects';
+import { answerCoin, coinToast, newTally, STAR_COIN } from './coins';
 import QuizStage from './QuizStage';
 import SpellStage from './SpellStage';
 import SentenceStage, { type SentenceResult } from './SentenceStage';
@@ -31,7 +33,7 @@ type View =
   | { kind: 'spellDone'; first: number; chunks: number; hard: [string, number][] }
   | { kind: 'quizDone'; first: number; n: number }
   | { kind: 'blockDone'; r: SentenceResult }
-  | { kind: 'complete'; r: SentenceResult | null; stars: number; prevStars: number; levelJustDone: boolean };
+  | { kind: 'complete'; r: SentenceResult | null; stars: number; prevStars: number; levelJustDone: boolean; starCoins: number | null };
 
 function fmtTime(ts?: string | null) {
   const d = ts ? new Date(ts) : new Date(), p = (n: number) => String(n).padStart(2, '0');
@@ -41,11 +43,18 @@ function fmtTime(ts?: string | null) {
 export default function SelfTest({ level, dayNo, detail }: Props) {
   const navigate = useNavigate();
   const { user } = useAuthStore();
-  const { levels, progress, patchDay } = useWriting();
+  const { levels, progress, patchDay, wallet, setWallet } = useWriting();
   const [view, setView] = useState<View>({ kind: 'start' });
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);  // 저장 중 중복 요청 방지 (버튼 연타)
+  // 이번 단계에서 모은 정답·콤보 (단계 통과 때 서버가 코인으로 적립)
+  const tally = useRef(newTally());
+  const onAnswer = (ok: boolean, el?: Element | null) => answerCoin(tally.current, ok, el);
+  // 단계 도중에 나가면 화면에 미리 올린 코인을 서버 값으로 되돌림
+  useEffect(() => () => {
+    if (tally.current.correct > 0) getMyWallet().then(w => { if (typeof w?.earned === 'number') setWallet(w); }).catch(() => {});
+  }, [setWallet]);
   const p = progress[dayKey(level.lv, dayNo)] ?? emptyDay(level.lv, dayNo);
   const hasQuiz = !!detail.q?.length;
   const topic = detail.t;
@@ -56,8 +65,10 @@ export default function SelfTest({ level, dayNo, detail }: Props) {
     savingRef.current = true; setSaving(true);
     setSaveError('');
     try {
-      const r = await passStage(level.lv, dayNo, req);
+      const r = await passStage(level.lv, dayNo, { ...req, correct: tally.current.correct, combos: tally.current.combos });
+      tally.current = newTally();
       patchDay(level.lv, dayNo, r.progress);
+      if (typeof r.earned === 'number') setWallet({ coins: r.coins, earned: r.earned });
       return r;
     } catch {
       setSaveError('기록을 저장하지 못했어요. 인터넷 연결을 확인한 뒤 다시 도전해 주세요.');
@@ -71,6 +82,7 @@ export default function SelfTest({ level, dayNo, detail }: Props) {
     if (step === 'block' && !p.spellPassed) { SFX.keyBad(); setSaveError(hasQuiz ? '🔒 ① 문법 확인 퀴즈를 먼저 통과해요!' : '🔒 ① 문장 spelling 연습을 먼저 통과해요!'); return; }
     if (step === 'write' && !p.blockPassed) { SFX.keyBad(); setSaveError('🔒 게임 모드(①, ②)를 PASS해야 열려요!'); return; }
     SFX.whoosh(); setSaveError('');
+    tally.current = newTally();
     if (step === 'spell') setView({ kind: hasQuiz ? 'quiz' : 'spell' });
     else setView({ kind: 'sentences', stage: step, run: Date.now() });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -98,7 +110,9 @@ export default function SelfTest({ level, dayNo, detail }: Props) {
     const nowLevelDone = levelDone(level.days.length, d => d === dayNo || !!progress[dayKey(level.lv, d)]?.done);
     SFX.bigWin(); fireConfetti(50);
     [0, 1, 2].forEach(i => setTimeout(() => SFX.star(i), 900 + i * 300));
-    setView({ kind: 'complete', r, stars: res.stars, prevStars: res.prevStars, levelJustDone: !wasLevelDone && nowLevelDone });
+    const newStars = Math.max(0, res.stars - res.prevStars), starCoins = newStars * STAR_COIN;
+    if (starCoins) setTimeout(() => { SFX.star(2); coinToast(`⭐ 새 별 ${newStars}개 · <b>+${starCoins} 코인</b>`, 2400); }, 900);
+    setView({ kind: 'complete', r, stars: res.stars, prevStars: res.prevStars, levelJustDone: !wasLevelDone && nowLevelDone, starCoins });
   };
 
   /* ---------- 공통 조각 ---------- */
@@ -135,13 +149,13 @@ export default function SelfTest({ level, dayNo, detail }: Props) {
   let body: React.ReactNode;
   switch (view.kind) {
     case 'quiz':
-      body = <QuizStage topic={topic} items={detail.q!} onPass={onQuizPass} />;
+      body = <QuizStage topic={topic} items={detail.q!} onPass={onQuizPass} onAnswer={onAnswer} />;
       break;
     case 'spell':
-      body = <SpellStage sentences={detail.s} onPass={onSpellPass} />;
+      body = <SpellStage sentences={detail.s} onPass={onSpellPass} onAnswer={onAnswer} />;
       break;
     case 'sentences':
-      body = <SentenceStage key={view.run} stage={view.stage} topic={topic} sentences={detail.s} onPass={r => onSentencePass(view.stage, r)} />;
+      body = <SentenceStage key={view.run} stage={view.stage} topic={topic} sentences={detail.s} onPass={r => onSentencePass(view.stage, r)} onAnswer={onAnswer} />;
       break;
     case 'quizDone':
       body = (
@@ -192,6 +206,17 @@ export default function SelfTest({ level, dayNo, detail }: Props) {
       const nextLevel = levels.find(l => l.lv === level.lv + 1);
       body = (
         <>
+          {view.starCoins !== null && (
+            <div className="wk-res">
+              <div className="wk-stampbig"><span className="wk-bigstamp" aria-hidden="true"><i>MISSION</i><b>CLEAR</b><i>★ WRITING KING ★</i></span><b>Day 미션 완료!</b></div>
+              <div className="wk-stars" aria-label={`별 ${view.stars}개`}>{[1, 2, 3].map(k => <span key={k} className={k <= view.stars ? 'on' : ''}>★</span>)}</div>
+              <div className="wk-rw">
+                <div><b>+{view.starCoins}</b><span>이번에 받은 코인</span></div>
+                <div><b>{wallet?.earned ?? '-'}</b><span>Total Coins</span></div>
+              </div>
+              <p className="wk-res-note">{view.starCoins ? '새로 받은 별 1개마다 10코인!' : Math.max(view.stars, view.prevStars) >= 3 ? '이미 별 3개를 모두 받은 Day예요.' : '별을 더 받으면 별 1개마다 10코인! (첫 시도 만점 ★3 · 85% 이상 ★2)'}</p>
+            </div>
+          )}
           <div className="wkt-photo-msg">📸 <b>Day {dayNo} 과제를 모두 마무리했습니다!</b><br />이 화면을 스크린샷이나 휴대폰으로 찍어서<br />선생님이나 부모님께 보여드리세요.</div>
           <div className="wkt-cert wkt-paper">
             <div className="wkt-cert-brand">👑 WRITING KING · 플로우어학원</div>
@@ -252,8 +277,8 @@ export default function SelfTest({ level, dayNo, detail }: Props) {
             <div className="wkt-group-label">✏️ 쓰기 집중 <span style={{ fontWeight: 600 }}>(게임 모드를 PASS하면 열려요)</span></div>
             {card('write', '✏️', '③ 쓰기 집중', `모든 문장을 직접 써요 · ${nS}문장`, done ? 'done' : bl ? 'next' : 'locked')}
           </div>
-          <div className="wkt-rules">🔓 ①→②→③ 순서대로 통과하면 <b>Day 완료!</b><br />💥 틀린 문제는 맞힐 때까지 다시 나와요.</div>
-          {done && <button className="wkt-big-btn wkt-gold" onClick={() => { SFX.click(); setView({ kind: 'complete', r: null, stars: p.stars, prevStars: p.stars, levelJustDone: false }); }}>📸 완료 화면 다시 보기</button>}
+          <div className="wkt-rules">🔓 ①→②→③ 순서대로 통과하면 <b>Day 완료!</b><br />💥 틀린 문제는 맞힐 때까지 다시 나와요.<br />🪙 정답 1개 = 1코인, Day를 끝내면 별 1개마다 10코인!</div>
+          {done && <button className="wkt-big-btn wkt-gold" onClick={() => { SFX.click(); setView({ kind: 'complete', r: null, stars: p.stars, prevStars: p.stars, levelJustDone: false, starCoins: null }); }}>📸 완료 화면 다시 보기</button>}
         </>
       );
     }

@@ -80,7 +80,7 @@ class WritingProgressServiceTest {
     }
 
     private WritingDto.StageRequest stage(String s, Integer first, Integer total, List<WritingDto.WrongItem> wrongs) {
-        return new WritingDto.StageRequest(s, first, total, wrongs, null, null);
+        return new WritingDto.StageRequest(s, first, total, wrongs, null, null, null, null);
     }
 
     @Test
@@ -112,8 +112,8 @@ class WritingProgressServiceTest {
 
     @Test
     void 오답과_스펠링_퀴즈_실수를_저장한다(@Autowired WritingWrongLogRepository logs, @Autowired WritingMissRepository misses) {
-        service.passStage("kid", 9, 1, new WritingDto.StageRequest("spell", null, null, null, null, 2));
-        service.passStage("kid", 1, 1, new WritingDto.StageRequest("spell", null, null, null, java.util.Map.of("I am", 1), null));
+        service.passStage("kid", 9, 1, new WritingDto.StageRequest("spell", null, null, null, null, 2, null, null));
+        service.passStage("kid", 1, 1, new WritingDto.StageRequest("spell", null, null, null, java.util.Map.of("I am", 1), null, null, null));
         service.passStage("kid", 1, 1, stage("block", null, null,
                 List.of(new WritingDto.WrongItem(0, "am I Tim.", List.of("order"), "tile", 0),
                         new WritingDto.WrongItem(99, "x", List.of("word"), "tile", 0))));  // 없는 문장은 무시
@@ -122,5 +122,35 @@ class WritingProgressServiceTest {
         service.deleteByUserId(student.getId());
         assertEquals(0, logs.count());
         assertEquals(0, misses.count());
+    }
+
+    private WritingDto.StageRequest coins(String s, Integer first, Integer total, int correct, int combos) {
+        return new WritingDto.StageRequest(s, first, total, null, null, null, correct, combos);
+    }
+
+    @Test
+    void 정답과_콤보만큼_코인을_준다() {
+        WritingDto.StageResponse r = service.passStage("kid", 1, 1, coins("spell", null, null, 10, 2));
+        assertEquals(10 + 2 * 5, r.coinAwarded());
+        assertEquals(100 + 20, r.coins());   // 입학 선물 100
+        assertEquals(120, r.earned());
+    }
+
+    @Test
+    void 보낸_코인은_가능한_최대치로_제한한다() {
+        // 정답 최대 = 문항 수 × 3, 콤보 최대 = 정답 / 5 올림
+        WritingDto.StageResponse r = service.passStage("kid", 1, 1, coins("spell", null, null, 100000, 100000));
+        assertTrue(r.coinAwarded() < 1000, "과도한 코인 요청은 상한으로 잘림: " + r.coinAwarded());
+        WritingDto.StageResponse block = service.passStage("kid", 1, 1, coins("block", null, null, 999, 999));
+        assertEquals(8 * 3 + 5 * 5, block.coinAwarded());  // 문장 8개 × 3 = 24, 콤보 최대 ceil(24/5)=5
+    }
+
+    @Test
+    void 새_별_1개당_10코인() {
+        service.passStage("kid", 1, 1, coins("spell", null, null, 0, 0));
+        service.passStage("kid", 1, 1, coins("block", null, null, 0, 0));
+        assertEquals(20, service.passStage("kid", 1, 1, coins("write", 7, 8, 0, 0)).coinAwarded());  // ★2 → 20
+        assertEquals(10, service.passStage("kid", 1, 1, coins("write", 8, 8, 0, 0)).coinAwarded());  // ★2→★3 새 별 1 → 10
+        assertEquals(0, service.passStage("kid", 1, 1, coins("write", 8, 8, 0, 0)).coinAwarded());   // 이미 ★3
     }
 }
