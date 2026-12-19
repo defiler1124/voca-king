@@ -6,11 +6,13 @@ import com.vocaking.point.PointHistory;
 import com.vocaking.point.PointService;
 import com.vocaking.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 /**
@@ -23,9 +25,13 @@ public class WritingProgressService {
 
     /** 따라 말하기: 문장마다 처음 한 번 */
     static final int SAY_COIN = 1;
+    /** 오답 기록 보관 한도 (학생 × 레벨) */
+    static final int MAX_WRONG_LOGS = 1500;
 
     private final WritingDayProgressRepository progressRepository;
     private final WritingSaidRepository saidRepository;
+    private final WritingWrongLogRepository wrongLogRepository;
+    private final WritingMissRepository missRepository;
     private final WritingContentService contentService;
     private final UserRepository userRepository;
     private final PointService pointService;
@@ -51,12 +57,65 @@ public class WritingProgressService {
             int lv = Integer.parseInt(parts[0]), day = Integer.parseInt(parts[1]);
             WritingDayProgress p = days.get(k);
             List<Integer> s = said.getOrDefault(k, List.of()).stream().sorted().toList();
-            result.add(new WritingDto.DayProgress(lv, day,
-                    p != null && p.getGrammarRead(), s,
-                    p != null && p.getSpellPassed(), p != null && p.getBlockPassed(),
-                    p != null && p.getDone(), p != null ? p.getStars() : 0));
+            result.add(toDto(lv, day, p, s));
         }
         return result;
+    }
+
+    /**
+     * STEP 3 셀프테스트 단계 통과 (①→②→③ 순서 확인)
+     * ③ 쓰기 집중 통과 = Day 완료, 별: 첫 시도 100% ★3 · 85% 이상 ★2 · 그 외 ★1 (최고 기록 유지, 원본 gkGrantPass)
+     */
+    public WritingDto.StageResponse passStage(String username, int lv, int day, WritingDto.StageRequest req) {
+        int sentenceCount = contentService.getDay(lv, day).get("s").size();  // 없는 레벨·Day면 404
+        User user = findUser(username);
+        WritingDayProgress p = getOrCreate(user, lv, day);
+        String stage = req.stage() == null ? "" : req.stage();
+        int prevStars = p.getStars();
+        int stars = prevStars;
+
+        switch (stage) {
+            case "spell" -> {
+                p.setSpellPassed(true);
+                if (req.spellMiss() != null) {
+                    req.spellMiss().forEach((chunk, count) -> addMiss(user, lv, "SPELL", chunk, count));
+                }
+                if (req.quizMiss() != null && req.quizMiss() > 0) {
+                    addMiss(user, lv, "QUIZ", String.valueOf(day), req.quizMiss());
+                }
+            }
+            case "block" -> {
+                if (!p.getSpellPassed()) throw new IllegalArgumentException("① 단계를 먼저 통과해야 해요");
+                p.setBlockPassed(true);
+            }
+            case "write" -> {
+                if (!p.getBlockPassed()) throw new IllegalArgumentException("② 블록 게임을 먼저 통과해야 해요");
+                int total = req.total() != null && req.total() > 0 ? req.total() : sentenceCount;
+                int first = Math.max(0, Math.min(total, req.firstCorrect() == null ? 0 : req.firstCorrect()));
+                double ratio = (double) first / total;
+                stars = ratio == 1 ? 3 : ratio >= 0.85 ? 2 : 1;
+                int rate = (int) Math.round(ratio * 100);
+                LocalDateTime now = LocalDateTime.now();
+                p.setDone(true);
+                p.setStars(Math.max(prevStars, stars));
+                p.setFirstCorrect(first);
+                p.setTotal(total);
+                p.setBest(Math.max(p.getBest() == null ? 0 : p.getBest(), rate));
+                if (p.getFirstEver() == null) p.setFirstEver(rate);
+                p.setPlays((p.getPlays() == null ? 0 : p.getPlays()) + 1);
+                if (p.getDoneAt() == null) p.setDoneAt(now);
+                p.setLastDoneAt(now);
+            }
+            default -> throw new IllegalArgumentException("알 수 없는 단계입니다");
+        }
+
+        if (req.wrongs() != null && !req.wrongs().isEmpty()) {
+            saveWrongs(user, lv, day, sentenceCount, req.wrongs());
+        }
+        List<Integer> said = saidRepository.findByUserId(user.getId()).stream()
+                .filter(s -> s.getLevelNo() == lv && s.getDayNo() == day)
+                .map(WritingSaid::getSentenceIdx).sorted().toList();
+        return new WritingDto.StageResponse(toDto(lv, day, p, said), stars, prevStars);
     }
 
     /** STEP 1 문법포인트 학습 완료 */
@@ -91,8 +150,48 @@ public class WritingProgressService {
 
     /** 회원 삭제 시 라이팅 진도 삭제 */
     public void deleteByUserId(Long userId) {
+        wrongLogRepository.deleteByUserId(userId);
+        missRepository.deleteByUserId(userId);
         saidRepository.deleteByUserId(userId);
         progressRepository.deleteByUserId(userId);
+    }
+
+    /** 오답 저장 (학생 × 레벨당 최근 1,500건 유지, 원본과 동일) */
+    private void saveWrongs(User user, int lv, int day, int sentenceCount, List<WritingDto.WrongItem> wrongs) {
+        for (WritingDto.WrongItem w : wrongs) {
+            if (w.s() < 0 || w.s() >= sentenceCount) continue;
+            String answer = w.a() == null ? "" : w.a();
+            String types = w.t() == null ? "" : String.join(",", w.t());
+            wrongLogRepository.save(WritingWrongLog.builder()
+                    .user(user).levelNo(lv).dayNo(day).sentenceIdx(w.s())
+                    .answer(answer.length() > 160 ? answer.substring(0, 160) : answer)
+                    .errorTypes(types.length() > 120 ? types.substring(0, 120) : types)
+                    .mode("tile".equals(w.m()) ? "tile" : "type")
+                    .roundNo(Math.max(0, w.r()))
+                    .kind("test")
+                    .build());
+        }
+        long over = wrongLogRepository.countByUserIdAndLevelNo(user.getId(), lv) - MAX_WRONG_LOGS;
+        if (over > 0) {
+            wrongLogRepository.deleteAllById(wrongLogRepository.findOldestIds(user.getId(), lv, PageRequest.of(0, (int) over)));
+        }
+    }
+
+    private void addMiss(User user, int lv, String kind, String key, Integer count) {
+        if (key == null || key.isBlank() || count == null || count <= 0) return;
+        String k = key.length() > 200 ? key.substring(0, 200) : key;
+        WritingMiss miss = missRepository.findByUserIdAndLevelNoAndKindAndItemKey(user.getId(), lv, kind, k)
+                .orElseGet(() -> missRepository.save(WritingMiss.builder().user(user).levelNo(lv).kind(kind).itemKey(k).build()));
+        miss.setMissCount(miss.getMissCount() + count);
+    }
+
+    private static WritingDto.DayProgress toDto(int lv, int day, WritingDayProgress p, List<Integer> said) {
+        return new WritingDto.DayProgress(lv, day,
+                p != null && p.getGrammarRead(), said,
+                p != null && p.getSpellPassed(), p != null && p.getBlockPassed(),
+                p != null && p.getDone(), p != null ? p.getStars() : 0,
+                p != null ? p.getFirstCorrect() : null, p != null ? p.getTotal() : null,
+                p != null ? p.getDoneAt() : null);
     }
 
     private WritingDayProgress getOrCreate(User user, int lv, int day) {

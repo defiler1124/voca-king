@@ -80,4 +80,17 @@ public class WritingController {
                                                             @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.ok(progressService.markSaid(userDetails.getUsername(), lv, day, idx));
     }
+
+    /**
+     * STEP 3 셀프테스트 단계 통과 (spell → block → write)
+     *
+     * POST /api/writing/progress/{lv}/{day}/stage
+     */
+    @Operation(summary = "셀프테스트 단계 통과", description = "①퀴즈·스펠링 → ②블록 → ③쓰기 순서. 쓰기 통과 시 Day 완료와 별 계산, 오답 기록 저장")
+    @PostMapping("/progress/{lv}/{day}/stage")
+    public ResponseEntity<WritingDto.StageResponse> passStage(@PathVariable int lv, @PathVariable int day,
+                                                              @RequestBody WritingDto.StageRequest request,
+                                                              @AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(progressService.passStage(userDetails.getUsername(), lv, day, request));
+    }
 }

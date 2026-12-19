@@ -10,6 +10,7 @@ import { stageName, groupInfo, stageNo } from '../groups';
 import { speakText } from '../speech';
 import WkNav from '../components/WkNav';
 import SpeakPanel from './SpeakPanel';
+import SelfTest from '../test/SelfTest';
 
 type Tab = 'grammar' | 'speak' | 'test';
 const TABS: { id: Tab; step: string; label: string }[] = [
@@ -27,7 +28,6 @@ export default function StudyScreen() {
   const summary = level?.days.find(d => d.day === dayNo);
   const [detail, setDetail] = useState<WritingDay | null>(null);
   const [error, setError] = useState(false);
-  const [toast, setToast] = useState('');
   const grammarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,11 +52,6 @@ export default function StudyScreen() {
   };
 
   const go = (t: Tab) => {
-    if (t === 'test') {
-      setToast('셀프테스트는 준비 중이에요');
-      setTimeout(() => setToast(''), 1800);
-      return;
-    }
     if (t === 'speak') finishGrammar();
     navigate(`${base}/study/${t}`, { replace: true });
   };
@@ -89,7 +84,7 @@ export default function StudyScreen() {
 
       <div className="wk-tabs" role="tablist">
         {TABS.map(t => (
-          <button key={t.id} role="tab" aria-selected={current === t.id} className={`wk-tab${current === t.id ? ' wk-active' : ''}${t.id === 'test' ? ' wk-soon' : ''}`} onClick={() => go(t.id)}>
+          <button key={t.id} role="tab" aria-selected={current === t.id} className={`wk-tab${current === t.id ? ' wk-active' : ''}`} onClick={() => go(t.id)}>
             <span className="wk-tab-step">{t.step}</span>{t.label}
           </button>
         ))}
@@ -112,7 +107,9 @@ export default function StudyScreen() {
         <SpeakPanel lv={level.lv} day={dayNo} sentences={detail.s} />
       )}
 
-      {toast && <div className="wk-toast">{toast}</div>}
+      {detail && current === 'test' && (
+        <SelfTest key={`${level.lv}-${dayNo}`} level={level} dayNo={dayNo} detail={detail} />
+      )}
     </div>
   );
 }

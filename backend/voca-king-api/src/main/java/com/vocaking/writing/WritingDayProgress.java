@@ -62,6 +62,21 @@ public class WritingDayProgress {
     @Builder.Default
     private Integer stars = 0;
 
+    /** 마지막 쓰기 집중: 한 번에 맞힌 문장 수 / 전체 (리포트·인증서) */
+    private Integer firstCorrect;
+    private Integer total;
+
+    /** 쓰기 집중 첫 시도 정답률 최고 기록(%) · 처음 기록(%) */
+    private Integer best;
+    private Integer firstEver;
+
+    /** 쓰기 집중 완료 횟수 (기존 행에 칸을 추가하므로 빈 값 허용) */
+    private Integer plays;
+
+    /** 처음 Day를 끝낸 시각 · 마지막 완료 시각 */
+    private LocalDateTime doneAt;
+    private LocalDateTime lastDoneAt;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;

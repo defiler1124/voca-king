@@ -5,8 +5,6 @@
  */
 
 .writing-king {
-  --primary: #4da3ff; --primary-dark: #2e8ae6; --blue: #ff8a3d; --blue-dark: #f0701a;
-  --green-dark: #1f9e69; --yellow: #ffd84d;
   --bg: #0B0D1A; --bg-glow: #1B2150; --panel: #151933; --panel-2: #1C2142; --line: #2A3062;
   --ink: #EEF0FF; --ink-2: #A6ACD8; --ink-3: #6F76A8;
   --gold: #FFC94A; --ok: #36E0A2; --bad: #FF5E7E; --on-accent: #0B0D1A;
@@ -34,6 +32,17 @@
 .writing-king *, .writing-king *::before, .writing-king *::after { box-sizing: border-box; }
 .writing-king a { color: inherit; text-decoration: none; }
 .writing-king h1, .writing-king h2, .writing-king p { margin: 0; }
+
+/* 원본 최종 다크 테마의 컴포넌트 색 (레벨 색 accent 기준)
+   --accent를 다시 정하는 요소(레벨별 화면)에서도 따라 바뀌도록 그 요소에도 다시 계산 */
+.writing-king, .writing-king [style*="--accent"] {
+  --primary: var(--accent); --primary-dark: color-mix(in srgb, var(--accent) 62%, var(--ink)); --primary-bg: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  --blue: var(--g2); --blue-dark: color-mix(in srgb, var(--g2) 68%, var(--ink)); --blue-bg: color-mix(in srgb, var(--g2) 14%, var(--panel));
+  --green: var(--ok); --green-dark: color-mix(in srgb, var(--ok) 68%, var(--ink)); --green-bg: color-mix(in srgb, var(--ok) 14%, var(--panel));
+  --correct: var(--ok); --correct-bg: color-mix(in srgb, var(--ok) 14%, var(--panel));
+  --wrong: var(--bad); --wrong-bg: color-mix(in srgb, var(--bad) 12%, var(--panel));
+  --yellow: var(--gold); --card: var(--panel); --muted: var(--ink-2); --text: var(--ink);
+}
 
 /* ----- 공통 ----- */
 .writing-king .wk-main {
@@ -305,6 +314,18 @@
 .writing-king .say-btn.mic { background: linear-gradient(180deg, #ff8ab8, #ff4f8b); color: #fff; box-shadow: 0 3px 0 #c42c64; }
 .writing-king .say-btn.ck { background: linear-gradient(180deg, #ffb066, #ff8a3d); color: #fff; box-shadow: 0 3px 0 #d9661a; }
 .writing-king .say-btn:active { transform: translateY(2px); box-shadow: none; }
+
+/* ----- STEP 3 셀프테스트: 변환 CSS(selftest.css)에 없는 보조 스타일 ----- */
+.writing-king .wkt-sub-note { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.writing-king .wkt-need-all { margin: 8px 0 0; font-size: 13.5px; font-weight: 700; color: var(--gold); }
+.writing-king .wkt-save-error { margin: 12px 0 0; font-size: 13.5px; font-weight: 700; color: var(--bad); text-align: center; }
+.writing-king .wkt-level-clear { margin: 16px 0; padding: 16px; border-radius: 18px; text-align: center; border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--panel)); }
+.writing-king .wkt-level-clear b { display: block; font-size: 20px; margin: 4px 0; }
+.writing-king .wkt-level-clear p { margin: 0 0 6px; color: var(--ink-2); }
+.writing-king .wk-mini-stars b { color: var(--line); font-weight: 400; }
+/* 완료 인증서는 흰 종이라 글자를 진하게 (원본은 다크 테마 글자색을 그대로 물려받아 흐렸음) */
+.writing-king .wkt-cert .wkt-cert-score { color: #2d3a4a; }
+.writing-king .wk-mini-stars b.on { color: var(--gold); }
 
 /* ----- 하단 ----- */
 .writing-king .wk-foot { text-align: center; padding: 20px 16px 32px; color: var(--ink-3); font-size: 12px; }

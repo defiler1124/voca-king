@@ -9,6 +9,7 @@ export const dayKey = (lv: number, day: number) => `${lv}-${day}`;
 
 export const emptyDay = (lv: number, day: number): WritingDayProgress => ({
   lv, day, grammarRead: false, said: [], spellPassed: false, blockPassed: false, done: false, stars: 0,
+  firstCorrect: null, total: null, doneAt: null,
 });
 
 export interface WritingState {

@@ -78,4 +78,49 @@ class WritingProgressServiceTest {
         service.deleteByUserId(student.getId());
         assertTrue(service.getMyProgress("kid").isEmpty());
     }
+
+    private WritingDto.StageRequest stage(String s, Integer first, Integer total, List<WritingDto.WrongItem> wrongs) {
+        return new WritingDto.StageRequest(s, first, total, wrongs, null, null);
+    }
+
+    @Test
+    void 셀프테스트는_순서대로_통과해야_한다() {
+        assertThrows(IllegalArgumentException.class, () -> service.passStage("kid", 1, 1, stage("block", null, null, null)));
+        assertThrows(IllegalArgumentException.class, () -> service.passStage("kid", 1, 1, stage("write", 8, 8, null)));
+        service.passStage("kid", 1, 1, stage("spell", null, null, null));
+        service.passStage("kid", 1, 1, stage("block", null, null, null));
+        WritingDto.StageResponse r = service.passStage("kid", 1, 1, stage("write", 8, 8, null));
+        assertTrue(r.progress().done());
+        assertEquals(3, r.stars());
+        assertEquals(0, r.prevStars());
+        assertEquals(8, r.progress().firstCorrect());
+        assertNotNull(r.progress().doneAt());
+    }
+
+    @Test
+    void 별은_첫시도_정답률로_정하고_최고기록을_유지한다() {
+        service.passStage("kid", 1, 1, stage("spell", null, null, null));
+        service.passStage("kid", 1, 1, stage("block", null, null, null));
+        assertEquals(1, service.passStage("kid", 1, 1, stage("write", 6, 8, null)).stars());  // 75% → ★1
+        WritingDto.StageResponse two = service.passStage("kid", 1, 1, stage("write", 7, 8, null)); // 87.5% → ★2
+        assertEquals(2, two.stars());
+        assertEquals(1, two.prevStars());
+        WritingDto.StageResponse worse = service.passStage("kid", 1, 1, stage("write", 1, 8, null));
+        assertEquals(1, worse.stars());
+        assertEquals(2, worse.progress().stars(), "최고 별 유지");
+    }
+
+    @Test
+    void 오답과_스펠링_퀴즈_실수를_저장한다(@Autowired WritingWrongLogRepository logs, @Autowired WritingMissRepository misses) {
+        service.passStage("kid", 9, 1, new WritingDto.StageRequest("spell", null, null, null, null, 2));
+        service.passStage("kid", 1, 1, new WritingDto.StageRequest("spell", null, null, null, java.util.Map.of("I am", 1), null));
+        service.passStage("kid", 1, 1, stage("block", null, null,
+                List.of(new WritingDto.WrongItem(0, "am I Tim.", List.of("order"), "tile", 0),
+                        new WritingDto.WrongItem(99, "x", List.of("word"), "tile", 0))));  // 없는 문장은 무시
+        assertEquals(1, logs.count());
+        assertEquals(2, misses.count());
+        service.deleteByUserId(student.getId());
+        assertEquals(0, logs.count());
+        assertEquals(0, misses.count());
+    }
 }

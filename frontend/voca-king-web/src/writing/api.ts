@@ -70,6 +70,9 @@ export interface WritingDayProgress {
   blockPassed: boolean;
   done: boolean;
   stars: number;
+  firstCorrect?: number | null;  // 마지막 쓰기 집중: 한 번에 맞힌 문장 수
+  total?: number | null;
+  doneAt?: string | null;        // 처음 Day를 끝낸 시각
 }
 
 export interface SaidResponse {
@@ -90,5 +93,36 @@ export const markGrammarRead = async (lv: number, day: number): Promise<void> =>
 
 export const markSaid = async (lv: number, day: number, idx: number): Promise<SaidResponse> => {
   const response = await api.post<SaidResponse>(`/writing/progress/${lv}/${day}/said/${idx}`);
+  return response.data;
+};
+
+/* ---------- 셀프테스트 ---------- */
+
+/** 오답 1건 (s: 문장 순서, a: 학생 답, t: 오답 유형, m: tile/type, r: 라운드) */
+export interface WrongItem {
+  s: number;
+  a: string;
+  t: string[];
+  m: 'tile' | 'type';
+  r: number;
+}
+
+export interface StageRequest {
+  stage: 'spell' | 'block' | 'write';
+  firstCorrect?: number;
+  total?: number;
+  wrongs?: WrongItem[];
+  spellMiss?: Record<string, number>;
+  quizMiss?: number;
+}
+
+export interface StageResponse {
+  progress: WritingDayProgress;
+  stars: number;
+  prevStars: number;
+}
+
+export const passStage = async (lv: number, day: number, req: StageRequest): Promise<StageResponse> => {
+  const response = await api.post<StageResponse>(`/writing/progress/${lv}/${day}/stage`, req);
   return response.data;
 };
