@@ -5,22 +5,28 @@ import { Link } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { useWriting, levelStats } from '../state';
 import { GROUPS, callName } from '../groups';
+import { PA_DEFAULT, roomSVG } from '../avatar/draw';
 
 export default function Lobby() {
   const { user } = useAuthStore();
-  const { levels, progress } = useWriting();
+  const { levels, progress, avatar } = useWriting();
   const totalDays = levels.reduce((a, l) => a + l.days.length, 0);
 
   return (
     <div className="wk-stack wk-gap-lg">
-      <section className="wk-hero">
-        <h1 className="wk-display wk-hello">
-          <span className="wk-hn">{callName(user?.name ?? '')}</span>
-          오늘도 신나게 라이팅 한 판! 🎮
-        </h1>
-        <p className="wk-muted wk-small">아바타와 함께 쑥쑥 자라는 내 영작 실력 🌱</p>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <Link to="coins" className="wk-coinguide"><span className="wk-coin" aria-hidden="true">🪙</span> 코인 획득법</Link>
+      <section className="wk-ghero">
+        <Link to="avatar" className="wk-ghero-pv" aria-label="아바타 꾸미기"
+          dangerouslySetInnerHTML={{ __html: roomSVG({ ...PA_DEFAULT, ...(avatar?.look ?? {}) }, 300) }} />
+        <div className="wk-stack wk-gap-xs" style={{ minWidth: 0 }}>
+          <h1 className="wk-display wk-hello">
+            <span className="wk-hn">{callName(user?.name ?? '')}</span>
+            오늘도 신나게 라이팅 한 판! 🎮
+          </h1>
+          <p className="wk-muted wk-small" style={{ margin: 0 }}>아바타와 함께 쑥쑥 자라는 내 영작 실력 🌱</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Link to="avatar" className="wk-pastel">아바타 꾸미기</Link>
+            <Link to="coins" className="wk-coinguide"><span className="wk-coin" aria-hidden="true">🪙</span> 코인 획득법</Link>
+          </div>
         </div>
       </section>
 

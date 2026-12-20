@@ -22,6 +22,7 @@ public class WritingController {
 
     private final WritingContentService contentService;
     private final WritingProgressService progressService;
+    private final WritingAvatarService avatarService;
 
     /**
      * 레벨 목록
@@ -92,5 +93,25 @@ public class WritingController {
                                                               @RequestBody WritingDto.StageRequest request,
                                                               @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.ok(progressService.passStage(userDetails.getUsername(), lv, day, request));
+    }
+
+    @Operation(summary = "내 아바타 (착용 중 · 산 아이템 · 코인)")
+    @GetMapping("/avatar")
+    public ResponseEntity<WritingDto.AvatarState> getAvatar(@AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(avatarService.getState(userDetails.getUsername()));
+    }
+
+    @Operation(summary = "갖고 있는 아이템(무료 포함)으로 바꾸기")
+    @PostMapping("/avatar/equip")
+    public ResponseEntity<WritingDto.AvatarState> equipAvatar(@RequestBody WritingDto.AvatarRequest request,
+                                                              @AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(avatarService.equip(userDetails.getUsername(), request));
+    }
+
+    @Operation(summary = "코인으로 아이템을 사고 바로 착용 (가격은 서버 기준)")
+    @PostMapping("/avatar/buy")
+    public ResponseEntity<WritingDto.AvatarState> buyAvatar(@RequestBody WritingDto.AvatarRequest request,
+                                                            @AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(avatarService.buy(userDetails.getUsername(), request));
     }
 }

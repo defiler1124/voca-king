@@ -41,4 +41,9 @@ public class WritingDto {
 
     /** 따라 말하기 결과 (이번에 받은 코인과 바뀐 지갑) */
     public record SaidResponse(int saidCount, int coinAwarded, int coins, int earned) {}
+
+    /** 아바타: 착용 중(look), 산 아이템("카테고리:아이디"), 지갑 */
+    public record AvatarState(Map<String, String> look, List<String> owned, int coins, int earned) {}
+
+    public record AvatarRequest(String category, String itemId) {}
 }

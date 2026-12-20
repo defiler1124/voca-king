@@ -133,3 +133,20 @@ export const passStage = async (lv: number, day: number, req: StageRequest): Pro
   const response = await api.post<StageResponse>(`/writing/progress/${lv}/${day}/stage`, req);
   return response.data;
 };
+
+/* ---------- 아바타 꾸미기 ---------- */
+
+export interface AvatarState {
+  /** 착용 중 (카테고리 → 아이템 id) */
+  look: Record<string, string>;
+  /** 산 아이템 "카테고리:id" (무료 아이템은 없음) */
+  owned: string[];
+  coins: number;
+  earned: number;
+}
+
+export const getAvatar = async (): Promise<AvatarState> => (await api.get<AvatarState>('/writing/avatar')).data;
+export const equipAvatar = async (category: string, itemId: string): Promise<AvatarState> =>
+  (await api.post<AvatarState>('/writing/avatar/equip', { category, itemId })).data;
+export const buyAvatar = async (category: string, itemId: string): Promise<AvatarState> =>
+  (await api.post<AvatarState>('/writing/avatar/buy', { category, itemId })).data;

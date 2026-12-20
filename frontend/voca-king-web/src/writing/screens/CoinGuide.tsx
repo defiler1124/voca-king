@@ -2,6 +2,7 @@
  * 코인 획득법 (원본 gkCoins)
  */
 import { useWriting } from '../state';
+import { Link } from 'react-router-dom';
 import WkNav from '../components/WkNav';
 
 const RULES: [string, string, string, string][] = [
@@ -36,6 +37,7 @@ export default function CoinGuide() {
         ))}
       </ol>
       <p className="wk-muted" style={{ margin: 0, fontSize: 13 }}>처음 시작할 때 입학 선물로 100코인을 받아요. 별 3개는 쓰기 집중 첫 시도 만점, 2개는 85% 이상, 1개는 Day 통과예요.</p>
+      <Link to="/writing-king/avatar" className="wk-pastel wk-block">모은 코인으로 아바타 꾸미기 ▶</Link>
       <p className="wk-muted" style={{ margin: 0, fontSize: 13 }}>셀프테스트에서 받은 코인은 각 단계를 통과할 때 한꺼번에 저장돼요. 중간에 나가면 그 단계의 코인은 저장되지 않아요.</p>
     </div>
   );

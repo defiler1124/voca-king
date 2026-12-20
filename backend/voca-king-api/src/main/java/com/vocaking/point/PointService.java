@@ -120,6 +120,26 @@ public class PointService {
         return new PointDto.WalletResponse(wallet.getCoins(), wallet.getEarned());
     }
 
+    /**
+     * 코인 사용 (예: 아바타 구매) — 쓸 수 있는 코인만 줄이고 누적(earned)은 그대로
+     * 지갑 행을 잠가서 동시에 두 번 사도 잔액이 음수가 되지 않음
+     */
+    public PointDto.WalletResponse spend(User user, int amount, PointHistory.Source source, String reason) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("사용할 코인은 1 이상이어야 합니다");
+        }
+        getOrCreateWallet(user);
+        PointWallet wallet = walletRepository.findByUserIdForUpdate(user.getId()).orElseThrow();
+        if (wallet.getCoins() < amount) {
+            throw new IllegalArgumentException("코인이 부족해요 (필요 " + amount + " · 보유 " + wallet.getCoins() + ")");
+        }
+        wallet.setCoins(wallet.getCoins() - amount);
+        historyRepository.save(PointHistory.builder()
+                .user(user).amount(-amount).balanceAfter(wallet.getCoins())
+                .source(source).reason(reason).build());
+        return new PointDto.WalletResponse(wallet.getCoins(), wallet.getEarned());
+    }
+
     /** 관리자: 최근 내역 50건 */
     @Transactional(readOnly = true)
     public List<PointDto.HistoryResponse> getHistory(Long userId) {

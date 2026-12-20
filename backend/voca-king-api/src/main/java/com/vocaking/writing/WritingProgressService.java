@@ -36,6 +36,8 @@ public class WritingProgressService {
     private final WritingSaidRepository saidRepository;
     private final WritingWrongLogRepository wrongLogRepository;
     private final WritingMissRepository missRepository;
+    private final WritingAvatarRepository avatarRepository;
+    private final WritingAvatarItemRepository avatarItemRepository;
     private final WritingContentService contentService;
     private final UserRepository userRepository;
     private final PointService pointService;
@@ -185,6 +187,8 @@ public class WritingProgressService {
         missRepository.deleteByUserId(userId);
         saidRepository.deleteByUserId(userId);
         progressRepository.deleteByUserId(userId);
+        avatarItemRepository.deleteByUserId(userId);
+        avatarRepository.deleteByUserId(userId);
     }
 
     /** 오답 저장 (학생 × 레벨당 최근 1,500건 유지, 원본과 동일) */

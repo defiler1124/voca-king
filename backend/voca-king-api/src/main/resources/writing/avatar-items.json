@@ -1,0 +1,515 @@
+{
+ "default": {
+  "pet": "egg",
+  "hat": "none",
+  "acc": "none",
+  "bg": "sky",
+  "home": "none",
+  "bed": "none",
+  "toy": "none",
+  "snack": "none",
+  "plant": "none"
+ },
+ "categories": {
+  "pet": {
+   "label": "친구",
+   "items": [
+    {
+     "id": "egg",
+     "name": "알",
+     "price": 0
+    },
+    {
+     "id": "chick",
+     "name": "병아리",
+     "price": 60
+    },
+    {
+     "id": "puppy",
+     "name": "강아지",
+     "price": 100
+    },
+    {
+     "id": "kitty",
+     "name": "고양이",
+     "price": 100
+    },
+    {
+     "id": "hamster",
+     "name": "햄스터",
+     "price": 120
+    },
+    {
+     "id": "bunny",
+     "name": "토끼",
+     "price": 150
+    },
+    {
+     "id": "goldfish",
+     "name": "금붕어",
+     "price": 160
+    },
+    {
+     "id": "turtle",
+     "name": "거북이",
+     "price": 180
+    },
+    {
+     "id": "parrot",
+     "name": "앵무새",
+     "price": 220
+    },
+    {
+     "id": "hedgehog",
+     "name": "고슴도치",
+     "price": 260
+    },
+    {
+     "id": "ladybug",
+     "name": "무당벌레",
+     "price": 120
+    },
+    {
+     "id": "snail",
+     "name": "달팽이",
+     "price": 140
+    },
+    {
+     "id": "bee",
+     "name": "꿀벌",
+     "price": 180
+    },
+    {
+     "id": "ant",
+     "name": "개미",
+     "price": 150
+    },
+    {
+     "id": "butterfly",
+     "name": "나비",
+     "price": 280
+    },
+    {
+     "id": "dragonfly",
+     "name": "잠자리",
+     "price": 320
+    },
+    {
+     "id": "stag",
+     "name": "사슴벌레",
+     "price": 380
+    },
+    {
+     "id": "rhino",
+     "name": "장수풍뎅이",
+     "price": 450
+    },
+    {
+     "id": "firefly",
+     "name": "반딧불이",
+     "price": 520
+    }
+   ]
+  },
+  "hat": {
+   "label": "모자",
+   "items": [
+    {
+     "id": "none",
+     "name": "없음",
+     "price": 0
+    },
+    {
+     "id": "ribbon",
+     "name": "리본",
+     "price": 60
+    },
+    {
+     "id": "cap",
+     "name": "캡모자",
+     "price": 90
+    },
+    {
+     "id": "beanie",
+     "name": "비니",
+     "price": 110
+    },
+    {
+     "id": "party",
+     "name": "파티 모자",
+     "price": 130
+    },
+    {
+     "id": "flower",
+     "name": "꽃 화관",
+     "price": 180
+    },
+    {
+     "id": "headphones",
+     "name": "헤드폰",
+     "price": 220
+    },
+    {
+     "id": "wizard",
+     "name": "마법사 모자",
+     "price": 350
+    },
+    {
+     "id": "halo",
+     "name": "천사 링",
+     "price": 450
+    },
+    {
+     "id": "crown",
+     "name": "왕관",
+     "price": 900
+    }
+   ]
+  },
+  "acc": {
+   "label": "장식",
+   "items": [
+    {
+     "id": "none",
+     "name": "없음",
+     "price": 0
+    },
+    {
+     "id": "bell",
+     "name": "방울 목걸이",
+     "price": 50
+    },
+    {
+     "id": "bowtie",
+     "name": "나비넥타이",
+     "price": 80
+    },
+    {
+     "id": "scarf",
+     "name": "목도리",
+     "price": 120
+    },
+    {
+     "id": "glasses",
+     "name": "동그란 안경",
+     "price": 100
+    },
+    {
+     "id": "sun",
+     "name": "선글라스",
+     "price": 200
+    },
+    {
+     "id": "heart",
+     "name": "하트 안경",
+     "price": 160
+    },
+    {
+     "id": "star",
+     "name": "별 스티커",
+     "price": 70
+    },
+    {
+     "id": "medal",
+     "name": "금메달",
+     "price": 300
+    },
+    {
+     "id": "cape",
+     "name": "망토",
+     "price": 400
+    }
+   ]
+  },
+  "bg": {
+   "label": "벽지",
+   "items": [
+    {
+     "id": "sky",
+     "name": "스카이",
+     "price": 0
+    },
+    {
+     "id": "mint",
+     "name": "민트",
+     "price": 0
+    },
+    {
+     "id": "peach",
+     "name": "피치",
+     "price": 60
+    },
+    {
+     "id": "lemon",
+     "name": "레몬",
+     "price": 80
+    },
+    {
+     "id": "grape",
+     "name": "그레이프",
+     "price": 90
+    },
+    {
+     "id": "forest",
+     "name": "숲속",
+     "price": 120
+    },
+    {
+     "id": "cotton",
+     "name": "솜사탕",
+     "price": 120
+    },
+    {
+     "id": "ocean",
+     "name": "바닷속",
+     "price": 150
+    },
+    {
+     "id": "sunset",
+     "name": "노을",
+     "price": 150
+    },
+    {
+     "id": "cherry",
+     "name": "벚꽃",
+     "price": 180
+    },
+    {
+     "id": "night",
+     "name": "별밤",
+     "price": 220
+    },
+    {
+     "id": "galaxy",
+     "name": "갤럭시",
+     "price": 450
+    },
+    {
+     "id": "goldrush",
+     "name": "골드 러시",
+     "price": 800
+    }
+   ]
+  },
+  "home": {
+   "label": "집",
+   "items": [
+    {
+     "id": "none",
+     "name": "없음",
+     "price": 0
+    },
+    {
+     "id": "wood",
+     "name": "나무 집",
+     "price": 120
+    },
+    {
+     "id": "red",
+     "name": "빨간 지붕 집",
+     "price": 150
+    },
+    {
+     "id": "tent",
+     "name": "텐트",
+     "price": 160
+    },
+    {
+     "id": "mush",
+     "name": "버섯 집",
+     "price": 220
+    },
+    {
+     "id": "hive",
+     "name": "벌집",
+     "price": 240
+    },
+    {
+     "id": "igloo",
+     "name": "이글루",
+     "price": 260
+    },
+    {
+     "id": "castle",
+     "name": "성",
+     "price": 700
+    }
+   ]
+  },
+  "bed": {
+   "label": "침대",
+   "items": [
+    {
+     "id": "none",
+     "name": "없음",
+     "price": 0
+    },
+    {
+     "id": "cushion",
+     "name": "쿠션",
+     "price": 50
+    },
+    {
+     "id": "basket",
+     "name": "바구니",
+     "price": 90
+    },
+    {
+     "id": "leaf",
+     "name": "나뭇잎 침대",
+     "price": 110
+    },
+    {
+     "id": "blanket",
+     "name": "체크 담요",
+     "price": 120
+    },
+    {
+     "id": "cloud",
+     "name": "구름 쿠션",
+     "price": 200
+    },
+    {
+     "id": "royal",
+     "name": "왕실 쿠션",
+     "price": 450
+    }
+   ]
+  },
+  "toy": {
+   "label": "장난감",
+   "items": [
+    {
+     "id": "none",
+     "name": "없음",
+     "price": 0
+    },
+    {
+     "id": "ball",
+     "name": "공",
+     "price": 40
+    },
+    {
+     "id": "bone",
+     "name": "뼈다귀",
+     "price": 50
+    },
+    {
+     "id": "yarn",
+     "name": "털실",
+     "price": 60
+    },
+    {
+     "id": "wheel",
+     "name": "쳇바퀴",
+     "price": 150
+    },
+    {
+     "id": "blocks",
+     "name": "나무 블록",
+     "price": 90
+    },
+    {
+     "id": "mouse",
+     "name": "장난감 쥐",
+     "price": 80
+    },
+    {
+     "id": "rocket",
+     "name": "장난감 로켓",
+     "price": 300
+    }
+   ]
+  },
+  "snack": {
+   "label": "간식",
+   "items": [
+    {
+     "id": "none",
+     "name": "없음",
+     "price": 0
+    },
+    {
+     "id": "bowl",
+     "name": "사료 그릇",
+     "price": 30
+    },
+    {
+     "id": "milk",
+     "name": "우유",
+     "price": 40
+    },
+    {
+     "id": "carrot",
+     "name": "당근",
+     "price": 40
+    },
+    {
+     "id": "seed",
+     "name": "해바라기씨",
+     "price": 50
+    },
+    {
+     "id": "apple",
+     "name": "사과",
+     "price": 50
+    },
+    {
+     "id": "honey",
+     "name": "꿀단지",
+     "price": 90
+    },
+    {
+     "id": "cake",
+     "name": "케이크",
+     "price": 200
+    }
+   ]
+  },
+  "plant": {
+   "label": "화분",
+   "items": [
+    {
+     "id": "none",
+     "name": "없음",
+     "price": 0
+    },
+    {
+     "id": "pot",
+     "name": "새싹 화분",
+     "price": 40
+    },
+    {
+     "id": "cactus",
+     "name": "선인장",
+     "price": 70
+    },
+    {
+     "id": "sunflower",
+     "name": "해바라기",
+     "price": 120
+    },
+    {
+     "id": "monstera",
+     "name": "몬스테라",
+     "price": 150
+    },
+    {
+     "id": "mushroom",
+     "name": "버섯",
+     "price": 110
+    },
+    {
+     "id": "bamboo",
+     "name": "대나무",
+     "price": 160
+    },
+    {
+     "id": "rainbow",
+     "name": "무지개 꽃",
+     "price": 400
+    }
+   ]
+  }
+ }
+}

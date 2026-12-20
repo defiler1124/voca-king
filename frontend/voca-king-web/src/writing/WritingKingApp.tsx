@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
-import { getWritingLevels, getWritingProgress, type WritingDayProgress, type WritingLevelSummary } from './api';
+import { getAvatar, getWritingLevels, getWritingProgress, type AvatarState, type WritingDayProgress, type WritingLevelSummary } from './api';
 import { getMyWallet, type Wallet } from '../services/pointApi';
 import { WritingContext, dayKey, emptyDay } from './state';
 import Lobby from './screens/Lobby';
@@ -18,6 +18,7 @@ import StageScreen from './screens/StageScreen';
 import DayHub from './screens/DayHub';
 import StudyScreen from './screens/StudyScreen';
 import CoinGuide from './screens/CoinGuide';
+import AvatarScreen from './screens/AvatarScreen';
 import { COIN_EVENT } from './test/coins';
 import './writing-king.css';
 
@@ -29,6 +30,7 @@ export default function WritingKingApp() {
   const [levels, setLevels] = useState<WritingLevelSummary[] | null>(null);
   const [error, setError] = useState(false);
   const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [avatar, setAvatar] = useState<AvatarState | null>(null);
   const [progress, setProgress] = useState<Record<string, WritingDayProgress>>({});
 
   // 원본과 같은 글꼴 (라이팅에 들어올 때만 추가)
@@ -56,6 +58,7 @@ export default function WritingKingApp() {
       .catch(() => {});  // 진도를 못 불러와도 학습은 가능
     // 코인은 못 불러오거나 형식이 달라도 학습은 계속
     getMyWallet().then(w => { if (typeof w?.earned === 'number') setWallet(w); }).catch(() => {});
+    getAvatar().then(a => { if (a?.look) setAvatar(a); }).catch(() => {});  // 못 불러오면 기본 모습
   }, []);
 
   // 셀프테스트 정답·콤보 코인: 화면 숫자를 바로 올리고, 단계 통과 때 서버 값으로 맞춤
@@ -78,8 +81,8 @@ export default function WritingKingApp() {
   }, []);
 
   const state = useMemo(
-    () => ({ levels: levels ?? [], progress, wallet, setWallet, patchDay }),
-    [levels, progress, wallet, patchDay],
+    () => ({ levels: levels ?? [], progress, wallet, setWallet, avatar, setAvatar, patchDay }),
+    [levels, progress, wallet, avatar, patchDay],
   );
 
   return (
@@ -118,6 +121,7 @@ export default function WritingKingApp() {
               <Route path="stage/:lv/day/:day" element={<DayHub />} />
               <Route path="stage/:lv/day/:day/study/:tab" element={<StudyScreen />} />
               <Route path="coins" element={<CoinGuide />} />
+              <Route path="avatar" element={<AvatarScreen />} />
               <Route path="*" element={<Navigate to="/writing-king" replace />} />
             </Routes>
           </WritingContext.Provider>

@@ -901,9 +901,11 @@ voca-king/
 - [x] 코인 획득법 화면 (`/writing-king/coins`, 상단 코인·로비 버튼에서 이동)
 
 ## Writing Phase 7: 아바타 꾸미기 (3-4일)
-- [ ] `petSVG`, `roomSVG`와 아이템 그림 함수 React 컴포넌트로 이식
-- [ ] 상점 화면: 카테고리 탭, 미리보기, 구매, 착용
-- [ ] 로비 "내 방" 표시
+> 2026-12-20 완료. 그림 코드는 원본을 그대로 떼어 옴(`frontend/voca-king-web/scripts/port_writing_avatar.mjs` → `src/writing/avatar/draw.js`, 직접 수정 금지). 같은 스크립트가 서버 가격표 `resources/writing/avatar-items.json`(9종류 91개)도 만듦
+- [x] `petSVG`, `roomSVG`와 아이템 그림 이식 (원본 함수 그대로, SVG 문자열)
+- [x] 상점 화면(`/writing-king/avatar`): 친구·꾸미기 / 내 방 카테고리 탭, 미리보기, 구매(바로 착용), 착용 변경
+- [x] 서버: `writing_avatar`(착용 JSON), `writing_avatar_items`(산 아이템·가격), 가격·보유는 서버 기준, 코인 차감(`PointService.spend`, 지갑 잠금)과 보유 기록 한 트랜잭션, 회원 삭제 시 정리
+- [x] 로비 "내 방" 표시 + 아바타 꾸미기·코인 획득법 버튼
 
 ## Writing Phase 8: 학습 리포트 (2-3일)
 - [ ] 레벨 리포트 서버 집계 API (오답 유형, 집중 연습 Day, 자주 틀린 문장, 퀴즈/스펠링 어려운 부분)

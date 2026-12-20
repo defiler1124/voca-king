@@ -390,3 +390,39 @@
 .writing-king .wk-player { align-items: center; }
 .writing-king .wk-logout { margin-left: 8px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-3); font-family: var(--f-body); font-size: 12px; font-weight: 600; cursor: pointer; min-height: 28px; }
 .writing-king .wk-logout:hover { color: var(--ink); border-color: var(--ink-3); }
+
+/* ----- 아바타 꾸미기 (원본 gkAvatar · 로비 내 방) ----- */
+.writing-king .wk-ghero { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 18px; align-items: center; }
+.writing-king .wk-ghero-pv { width: 100%; border-radius: 24px; overflow: hidden; box-shadow: 0 14px 30px -14px #000; display: block; }
+.writing-king .wk-ghero-pv svg, .writing-king .wk-room-pv svg { width: 100%; height: auto; display: block; }
+@media (max-width: 560px) { .writing-king .wk-ghero { grid-template-columns: 1fr; } }
+.writing-king .wk-pastel { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; font-size: 13.5px; font-weight: 700; border-radius: 999px; text-decoration: none; background: linear-gradient(135deg, #FFDDEE, #E4DCFF); color: #4A2B6B; box-shadow: 0 3px 0 #D7C6F2; }
+.writing-king .wk-pastel.wk-block { display: flex; padding: 14px; font-size: 15px; border-radius: 14px; }
+
+.writing-king .wk-room { display: grid; grid-template-columns: minmax(0, 420px) 1fr; gap: 18px; align-items: center; }
+.writing-king .wk-room-pv { width: 100%; border-radius: 26px; overflow: hidden; box-shadow: 0 18px 40px -16px #000; }
+@media (max-width: 640px) { .writing-king .wk-room { grid-template-columns: 1fr; } }
+.writing-king .wk-avcoins { margin: 0; font-family: var(--f-hud); font-weight: 700; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.writing-king .wk-avcoins small { color: var(--ink-3); font-weight: 500; font-size: 12px; }
+.writing-king .wk-buybar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 76px); z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-radius: 16px; border: 1px solid var(--gold); background: var(--panel); padding: 10px 12px; }
+.writing-king .wk-buybar b { color: var(--gold); }
+.writing-king .wk-buybar .wk-btn { padding: 10px 14px; font-size: 14px; border: none; cursor: pointer; font-family: inherit; }
+.writing-king .wk-buybar .wk-btn.wk-ghost { background: transparent; color: var(--ink-2); border: 1px solid var(--line); box-shadow: none; }
+.writing-king .wk-buybar .wk-btn.wk-buy { --accent: var(--gold); color: #3a2500; }
+.writing-king .wk-buybar .wk-btn:disabled { opacity: .55; cursor: not-allowed; }
+.writing-king .wk-catgrp { display: flex; flex-direction: column; gap: 6px; }
+.writing-king .wk-catgrp .wk-gl { font-family: var(--f-hud); font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--ink-3); }
+.writing-king .wk-cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; flex-wrap: wrap; }
+.writing-king .wk-cat { flex-shrink: 0; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); padding: 7px 13px; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--ink-2); font-family: inherit; }
+.writing-king .wk-cat.wk-on { background: var(--accent); color: #1b1030; border-color: transparent; }
+.writing-king .wk-avgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.writing-king .wk-avsub { grid-column: 1 / -1; margin: 6px 0 0; font-family: var(--f-hud); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; color: var(--ink-3); }
+.writing-king .wk-avi { border-radius: 16px; border: 1.5px solid var(--line); background: var(--panel); padding: 10px 6px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; color: var(--ink); font-family: inherit; }
+.writing-king .wk-avi svg { border-radius: 16px; }
+.writing-king .wk-avi.wk-desk svg { border-radius: 10px; }
+.writing-king .wk-avi .wk-nm { font-size: 12px; font-weight: 700; }
+.writing-king .wk-avi .wk-pr { font-family: var(--f-hud); font-size: 11.5px; color: var(--ink-3); display: flex; gap: 3px; align-items: center; }
+.writing-king .wk-avi .wk-pr .wk-coin { font-size: 12px; }
+.writing-king .wk-avi.wk-eq { border-color: var(--ok); }
+.writing-king .wk-avi.wk-eq .wk-pr { color: var(--ok); }
+.writing-king .wk-avi.wk-sel { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent); }
