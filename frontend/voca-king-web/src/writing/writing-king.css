@@ -76,6 +76,9 @@
 
 /* ----- 로비 ----- */
 .writing-king .wk-hello { font-size: 26px; word-break: keep-all; }
+.writing-king .wk-hello-box { container-type: inline-size; }
+/* 인사말 한 줄 유지: 칸 너비에 맞춰 글자 크기 조절 (최대 26px) */
+.writing-king .wk-hello .wk-hl { display: block; white-space: nowrap; font-size: min(26px, 7.2cqi); }
 .writing-king .wk-hello .wk-hn { display: block; font-size: 16px; font-family: var(--f-body); font-weight: 700; color: var(--accent); margin-bottom: 2px; }
 .writing-king .wk-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: -6px; }
 .writing-king .wk-sec-h h2 { font-family: var(--f-display); font-size: 22px; font-weight: 600; }

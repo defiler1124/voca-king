@@ -17,10 +17,10 @@ export default function Lobby() {
       <section className="wk-ghero">
         <Link to="avatar" className="wk-ghero-pv" aria-label="아바타 꾸미기"
           dangerouslySetInnerHTML={{ __html: roomSVG({ ...PA_DEFAULT, ...(avatar?.look ?? {}) }, 300) }} />
-        <div className="wk-stack wk-gap-xs" style={{ minWidth: 0 }}>
+        <div className="wk-stack wk-gap-xs wk-hello-box" style={{ minWidth: 0 }}>
           <h1 className="wk-display wk-hello">
             <span className="wk-hn">{callName(user?.name ?? '')}</span>
-            오늘도 신나게 라이팅 한 판! 🎮
+            <span className="wk-hl">오늘도 신나게 라이팅 한 판! 🎮</span>
           </h1>
           <p className="wk-muted wk-small" style={{ margin: 0 }}>아바타와 함께 쑥쑥 자라는 내 영작 실력 🌱</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
