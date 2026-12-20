@@ -241,9 +241,13 @@ export default function SelfTest({ level, dayNo, detail }: Props) {
               <div style={{ fontSize: 56 }}>{level.emoji}</div>
               <b>{name} 클리어!</b>
               <p>{level.days.length}개 Day를 모두 완료했어요!</p>
+              <p style={{ fontSize: 13.5, color: 'var(--ink-2)' }}>레벨 리포트에서 내가 자주 틀린 부분을 확인하고,<br />틀린 문장을 다시 연습해 보세요. 부모님께 PDF로 보낼 수도 있어요!</p>
               {nextLevel && <button className="wkt-big-btn wkt-gold" onClick={() => navigate(`/writing-king/stage/${nextLevel.lv}`)}>다음 스테이지 {stageName(nextLevel, levels)} 시작 ▶</button>}
             </div>
           )}
+          {view.levelJustDone
+            ? <button className="wkt-big-btn wkt-gold" onClick={() => { SFX.click(); navigate(`/writing-king/report/${level.lv}`); }}>🏆 레벨 리포트 보기</button>
+            : level.days.every(d => progress[dayKey(level.lv, d.day)]?.done) && <button className="wkt-big-btn wkt-gold" onClick={() => { SFX.click(); navigate(`/writing-king/report/${level.lv}`); }}>📊 학습 리포트 보기</button>}
           {nextDay && <button className="wkt-big-btn wkt-next" onClick={() => { SFX.click(); navigate(`/writing-king/stage/${level.lv}/day/${nextDay.day}`); }}>다음 Day {nextDay.day} ▶</button>}
           <button className="wkt-big-btn wkt-ghost" onClick={() => startStep('write')}>✏️ 쓰기 집중 다시 도전</button>
           {toStart}

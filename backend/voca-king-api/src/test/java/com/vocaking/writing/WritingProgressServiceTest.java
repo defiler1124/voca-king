@@ -153,4 +153,40 @@ class WritingProgressServiceTest {
         assertEquals(10, service.passStage("kid", 1, 1, coins("write", 8, 8, 0, 0)).coinAwarded());  // ★2→★3 새 별 1 → 10
         assertEquals(0, service.passStage("kid", 1, 1, coins("write", 8, 8, 0, 0)).coinAwarded());   // 이미 ★3
     }
+
+    @Test
+    void 리포트는_오답_실수_최고정답률_틀린문장을_모은다() {
+        service.passStage("kid", 1, 1, new WritingDto.StageRequest("spell", null, null, null, java.util.Map.of("I am", 2), null, null, null));
+        service.passStage("kid", 1, 1, new WritingDto.StageRequest("block", 7, 8,
+                List.of(new WritingDto.WrongItem(5, "students are we", List.of("order"), "tile", 0)), null, null, null, null));
+        service.passStage("kid", 1, 1, new WritingDto.StageRequest("write", 7, 8,
+                List.of(new WritingDto.WrongItem(5, "we are students", List.of("case", "punct"), "type", 0)), null, null, null, null));
+        WritingDto.ReportData r = service.getReport("kid", 1);
+        assertEquals(2, r.wrongs().size());
+        assertEquals(List.of("case", "punct"), r.wrongs().get(1).t());
+        assertEquals(2, r.spell().get("I am"));
+        assertEquals(88, r.best().get(1));                 // 7/8 → 88%
+        assertEquals("We are students.", r.sentences().get("1-5").get("en").asText());
+        assertTrue(r.review().isEmpty());
+    }
+
+    @Test
+    void 복습_미션은_횟수와_코인을_저장한다() {
+        var req = new WritingDto.ReviewRequest(
+                List.of(new WritingDto.ReviewItem(1, 5, false), new WritingDto.ReviewItem(1, 2, true),
+                        new WritingDto.ReviewItem(1, 99, true)),  // 없는 문장은 무시
+                List.of(new WritingDto.ReviewWrong(1, 5, "we are student", List.of("form"), 0),
+                        new WritingDto.ReviewWrong(2, 0, "x", List.of(), 0)),  // 문제로 안 나온 문장은 무시
+                999, 999);
+        WritingDto.ReviewResponse res = service.saveReview("kid", 1, req);
+        assertEquals(2 * 3 + 2 * 5, res.coinAwarded());  // 문장 2개 × 3 = 정답 상한 6, 콤보 ≤ ceil(6/5)=2
+        WritingDto.ReportData r = service.getReport("kid", 1);
+        assertEquals(1, r.review().get("1-5").tries());
+        assertEquals(0, r.review().get("1-5").ok());
+        assertEquals(1, r.review().get("1-2").ok());
+        assertEquals(1, r.wrongs().size());
+        assertEquals("rev", r.wrongs().get(0).k());
+        assertThrows(IllegalArgumentException.class,
+                () -> service.saveReview("kid", 1, new WritingDto.ReviewRequest(List.of(), null, 0, 0)));
+    }
 }

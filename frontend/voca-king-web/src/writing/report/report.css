@@ -1,0 +1,85 @@
+/*
+ * 라이팅킹 레벨 학습 리포트 (원본 #reportDoc · .rp-* · @media print 를 .writing-king 범위로 옮김)
+ * 종이는 흰 바탕 그대로 (PDF·인쇄와 같은 모습)
+ */
+.writing-king .wk-rp-tools { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.writing-king .wk-rp-tlabel { font-size: 12.5px; font-weight: 700; color: var(--ink-2); width: 100%; }
+.writing-king .wk-rp-btn { border: none; border-radius: 12px; padding: 10px 14px; font-weight: 800; font-size: 13.5px; cursor: pointer; font-family: inherit; text-decoration: none; text-align: center; }
+.writing-king .wk-rp-btn:disabled { opacity: .55; cursor: default; }
+.writing-king .wk-rp-btn.wk-pdf { background: #ff5c5c; color: #fff; }
+.writing-king .wk-rp-btn.wk-print { background: #e9f4ff; color: #1864ab; }
+.writing-king .wk-rp-btn.wk-review { background: #2f9e44; color: #fff; width: 100%; }
+
+.writing-king .wk-rp-wrap { max-width: 820px; width: 100%; margin: 0 auto; }
+.writing-king .wk-rp-doc { --lv: #1a7fff; background: #fff; border-radius: 18px; padding: 28px 26px; color: #2b3442; font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 13.5px; line-height: 1.5; }
+.writing-king .wk-rp-doc.wk-pdf-mode { width: 718px; border-radius: 0; box-shadow: none; padding: 6px 4px; }
+.writing-king .wk-rp-doc.wk-pdf-mode .wk-rp-kpis { grid-template-columns: repeat(4, 1fr); }
+.writing-king .wk-rp-doc.wk-pdf-mode .wk-rp-head { flex-direction: row; }
+.writing-king .wk-rp-doc.wk-pdf-mode .wk-rp-meta { text-align: right; }
+.writing-king .wk-rp-doc.wk-pdf-mode .wk-rp-bar { grid-template-columns: 150px 1fr 40px; font-size: 12.5px; }
+.writing-king .wk-rp-doc.wk-pdf-mode .wk-rp-sign { grid-template-columns: 1fr 1fr; }
+
+.writing-king .wk-rp-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid var(--lv); padding-bottom: 12px; margin-bottom: 16px; gap: 10px; }
+.writing-king .wk-rp-brand { font-size: 12px; font-weight: 800; color: var(--lv); letter-spacing: .5px; }
+.writing-king .wk-rp-title { font-size: 23px; font-weight: 900; margin: 2px 0 0; color: #1f2a3a; }
+.writing-king .wk-rp-desc { font-size: 12.5px; color: #6b7686; margin-top: 3px; }
+.writing-king .wk-rp-meta { text-align: right; font-size: 12.5px; line-height: 1.7; color: #555; flex-shrink: 0; }
+.writing-king .wk-rp-meta b { color: #1f2a3a; }
+.writing-king .wk-rp-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+.writing-king .wk-rp-kpi { background: #f6f9fd; border-radius: 12px; padding: 10px; text-align: center; }
+.writing-king .wk-rp-kpi b { display: block; font-size: 22px; font-weight: 900; color: #1f2a3a; }
+.writing-king .wk-rp-kpi span { font-size: 11.5px; color: #6b7686; font-weight: 700; }
+.writing-king .wk-rp-sec { margin-bottom: 16px; page-break-inside: avoid; break-inside: avoid; }
+.writing-king .wk-rp-sec h3 { font-size: 15px; margin: 0 0 8px; color: #1f2a3a; display: flex; align-items: center; gap: 6px; border-left: 5px solid var(--lv); padding-left: 8px; font-family: inherit; }
+.writing-king .wk-rp-bar { display: grid; grid-template-columns: 150px 1fr 40px; gap: 8px; align-items: center; margin: 5px 0; font-size: 12.5px; font-weight: 700; }
+.writing-king .wk-rp-pct { text-align: right; }
+.writing-king .wk-rp-track { height: 14px; background: #eef2f7; border-radius: 7px; overflow: hidden; }
+.writing-king .wk-rp-fill { height: 100%; background: #ff8a7a; border-radius: 7px; }
+.writing-king .wk-rp-bar.wk-top .wk-rp-fill { background: #ff5c5c; }
+.writing-king .wk-rp-weak { border: 1.5px solid #ffd2d2; background: #fff7f7; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.writing-king .wk-rp-weak b { color: #d63c3c; }
+.writing-king .wk-rp-weak.wk-quiz { border-color: #e3d6ff; background: #f8f4ff; }
+.writing-king .wk-rp-weak.wk-quiz b { color: #6a3fc9; }
+.writing-king .wk-rp-weak-meta { float: right; font-size: 12px; color: #888; }
+.writing-king .wk-rp-weak p { margin: 4px 0 0; font-size: 12.5px; color: #555; line-height: 1.6; }
+.writing-king .wk-rp-weak p b { color: inherit; }
+.writing-king .wk-rp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.writing-king .wk-rp-table th, .writing-king .wk-rp-table td { border: 1px solid #dfe6ef; padding: 6px 7px; vertical-align: top; }
+.writing-king .wk-rp-table th { background: #f2f6fb; color: #1f2a3a; }
+.writing-king .wk-rp-table .wk-c { text-align: center; }
+.writing-king .wk-rp-table .wk-rp-wrong { color: #d63c3c; }
+.writing-king .wk-rp-types { font-size: 10.5px; color: #999; margin-top: 2px; }
+.writing-king .wk-rp-table tr { page-break-inside: avoid; break-inside: avoid; }
+.writing-king .wk-rp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.writing-king .wk-rp-chip { background: #e8fbf1; color: #1f9e69; border-radius: 8px; padding: 4px 9px; font-weight: 800; font-size: 12px; }
+.writing-king .wk-rp-chip.wk-spell { background: #fff3e3; color: #c25a00; }
+.writing-king .wk-rp-note { font-size: 12px; color: #6b7686; margin: 6px 0 0; }
+.writing-king .wk-rp-advice { background: #f6f9fd; border-radius: 12px; padding: 10px 14px; line-height: 1.75; font-size: 13px; }
+.writing-king .wk-rp-advice ul { margin: 0; padding-left: 18px; }
+.writing-king .wk-rp-advice li { margin-bottom: 3px; }
+.writing-king .wk-rp-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.writing-king .wk-rp-sign div { border: 1.5px solid #dfe6ef; border-radius: 12px; padding: 10px 12px; min-height: 84px; font-size: 12.5px; white-space: pre-wrap; }
+.writing-king .wk-rp-sign div b { display: block; margin-bottom: 6px; color: #1f2a3a; }
+.writing-king .wk-rp-foot { text-align: center; font-size: 10.5px; color: #9aa4b2; margin-top: 14px; border-top: 1px solid #eef2f7; padding-top: 8px; }
+.writing-king .wk-rp-empty { text-align: center; padding: 30px 10px; color: #6b7686; line-height: 1.8; }
+
+@media (max-width: 560px) {
+  .writing-king .wk-rp-doc { padding: 20px 14px; }
+  .writing-king .wk-rp-head { flex-direction: column; }
+  .writing-king .wk-rp-meta { text-align: left; }
+  .writing-king .wk-rp-kpis { grid-template-columns: repeat(2, 1fr); }
+  .writing-king .wk-rp-bar { grid-template-columns: 110px 1fr 36px; font-size: 11.5px; }
+  .writing-king .wk-rp-sign { grid-template-columns: 1fr; }
+  .writing-king .wk-rp-tablewrap { overflow-x: auto; }
+  .writing-king .wk-rp-table { font-size: 11px; min-width: 520px; }
+}
+
+/* 인쇄: 리포트 종이만 (원본 @media print) */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .writing-king { background: #fff !important; min-height: 0 !important; }
+  .writing-king .wk-hud, .writing-king .wk-foot, .writing-king .wk-noprint, .writing-king .wk-toast { display: none !important; }
+  .writing-king .wk-main { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .writing-king .wk-rp-doc { box-shadow: none; border-radius: 0; padding: 0; }
+  .writing-king .wk-rp-fill, .writing-king .wk-rp-kpi, .writing-king .wk-rp-weak, .writing-king .wk-rp-advice, .writing-king .wk-rp-chip, .writing-king .wk-rp-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

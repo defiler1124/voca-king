@@ -35,6 +35,7 @@ export default function StageScreen() {
           <div className="wk-st">★ {s.stars} / {s.total * 3}</div>
         </div>
       </div>
+      <Link to={`/writing-king/report/${level.lv}`} className="wk-pastel wk-rp-entry">📊 {name} 학습 리포트</Link>
       <p className="wk-muted wk-small">Day를 끝내면 별을 받아요. 별 3개는 쓰기 집중 첫 시도 만점, 2개는 85% 이상이에요. 문법·말하기·쓰기 표시는 그 Day의 STEP 1~3 완료예요.</p>
 
       {chapters.map((days, c) => (

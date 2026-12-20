@@ -46,4 +46,29 @@ public class WritingDto {
     public record AvatarState(Map<String, String> look, List<String> owned, int coins, int earned) {}
 
     public record AvatarRequest(String category, String itemId) {}
+
+    /* ---------- 레벨 리포트 · 복습 미션 ---------- */
+
+    /** 오답 기록 한 줄 (d: Day 번호, s: 문장 0부터, k: test/rev) */
+    public record ReportWrong(int d, int s, String a, List<String> t, String m, String k) {}
+
+    public record ReportReview(int tries, int ok) {}
+
+    /**
+     * 레벨 리포트 원자료 (계산은 화면에서 원본 reportData 그대로)
+     * spell: 덩어리 → 틀린 횟수, quiz: Day → 틀린 문제 수, review: "d-s" → 복습 기록,
+     * best: Day → 쓰기 최고 정답률(%), sentences: "d-s" → 틀린 적 있는 문장 원본(복습 채점용)
+     */
+    public record ReportData(int lv, List<ReportWrong> wrongs, Map<String, Integer> spell, Map<Integer, Integer> quiz,
+                             Map<String, ReportReview> review, Map<Integer, Integer> best,
+                             Map<String, com.fasterxml.jackson.databind.JsonNode> sentences) {}
+
+    /** 복습 미션 결과 (items: 문제로 나온 문장과 한 번에 맞혔는지) */
+    public record ReviewItem(int d, int s, boolean first) {}
+
+    public record ReviewWrong(int d, int s, String a, List<String> t, int r) {}
+
+    public record ReviewRequest(List<ReviewItem> items, List<ReviewWrong> wrongs, Integer correct, Integer combos) {}
+
+    public record ReviewResponse(int coinAwarded, int coins, int earned) {}
 }

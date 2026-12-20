@@ -23,7 +23,8 @@ export interface SentenceResult {
 }
 
 interface Props {
-  stage: 'block' | 'write';
+  /** review: 리포트의 복습 미션 (쓰기와 같은 방식, 여러 Day 문장) */
+  stage: 'block' | 'write' | 'review';
   topic: string;
   sentences: WritingSentence[];
   onPass: (r: SentenceResult) => void;
@@ -37,7 +38,7 @@ type Feedback =
   | { kind: 'tileWrong'; words: string[]; keep: number; first: boolean; gaveUp: boolean };
 
 const PRAISE = ['완벽해요!', '정답이에요!', '최고예요!', '멋져요!', '잘했어요!'];
-const STAGE_NAME = { block: '🧩 ② 블록 게임', write: '✏️ ③ 쓰기 집중' };
+const STAGE_NAME = { block: '🧩 ② 블록 게임', write: '✏️ ③ 쓰기 집중', review: '🔁 복습 미션' };
 
 export default function SentenceStage({ stage, topic, sentences, onPass, onAnswer }: Props) {
   const n = sentences.length;

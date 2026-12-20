@@ -19,6 +19,8 @@ import DayHub from './screens/DayHub';
 import StudyScreen from './screens/StudyScreen';
 import CoinGuide from './screens/CoinGuide';
 import AvatarScreen from './screens/AvatarScreen';
+import ReportScreen from './report/ReportScreen';
+import ReviewScreen from './report/ReviewScreen';
 import { COIN_EVENT } from './test/coins';
 import './writing-king.css';
 
@@ -122,6 +124,8 @@ export default function WritingKingApp() {
               <Route path="stage/:lv/day/:day/study/:tab" element={<StudyScreen />} />
               <Route path="coins" element={<CoinGuide />} />
               <Route path="avatar" element={<AvatarScreen />} />
+              <Route path="report/:lv" element={<ReportScreen />} />
+              <Route path="report/:lv/review" element={<ReviewScreen />} />
               <Route path="*" element={<Navigate to="/writing-king" replace />} />
             </Routes>
           </WritingContext.Provider>

@@ -12,4 +12,6 @@ public interface WritingDayProgressRepository extends JpaRepository<WritingDayPr
     Optional<WritingDayProgress> findByUserIdAndLevelNoAndDayNo(Long userId, Integer levelNo, Integer dayNo);
 
     void deleteByUserId(Long userId);
+
+    List<WritingDayProgress> findByUserIdAndLevelNo(Long userId, Integer levelNo);
 }

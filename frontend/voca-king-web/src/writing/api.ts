@@ -150,3 +150,31 @@ export const equipAvatar = async (category: string, itemId: string): Promise<Ava
   (await api.post<AvatarState>('/writing/avatar/equip', { category, itemId })).data;
 export const buyAvatar = async (category: string, itemId: string): Promise<AvatarState> =>
   (await api.post<AvatarState>('/writing/avatar/buy', { category, itemId })).data;
+
+/* ---------- 레벨 리포트 · 복습 미션 ---------- */
+
+export interface ReportWrong { d: number; s: number; a: string; t: string[]; m: string; k: 'test' | 'rev' | string }
+export interface ReportData {
+  lv: number;
+  wrongs: ReportWrong[];
+  /** 스펠링 덩어리 → 틀린 횟수 */
+  spell: Record<string, number>;
+  /** Day → 문법 퀴즈에서 틀린 문제 수 */
+  quiz: Record<string, number>;
+  /** "Day-문장" → 복습 기록 */
+  review: Record<string, { tries: number; ok: number }>;
+  /** Day → 쓰기 최고 정답률(%) */
+  best: Record<string, number>;
+  /** "Day-문장" → 틀린 적 있는 문장 원본 */
+  sentences: Record<string, WritingSentence>;
+}
+export interface ReviewRequest {
+  items: { d: number; s: number; first: boolean }[];
+  wrongs: { d: number; s: number; a: string; t: string[]; r: number }[];
+  correct: number;
+  combos: number;
+}
+
+export const getReport = async (lv: number): Promise<ReportData> => (await api.get<ReportData>(`/writing/report/${lv}`)).data;
+export const saveReview = async (lv: number, req: ReviewRequest): Promise<{ coinAwarded: number; coins: number; earned: number }> =>
+  (await api.post(`/writing/review/${lv}`, req)).data;

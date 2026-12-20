@@ -114,4 +114,17 @@ public class WritingController {
                                                             @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.ok(avatarService.buy(userDetails.getUsername(), request));
     }
+
+    @Operation(summary = "레벨 리포트 원자료 (오답·스펠링/퀴즈 실수·복습·최고 정답률)")
+    @GetMapping("/report/{lv}")
+    public ResponseEntity<WritingDto.ReportData> getReport(@PathVariable int lv, @AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(progressService.getReport(userDetails.getUsername(), lv));
+    }
+
+    @Operation(summary = "복습 미션 결과 저장 (+ 정답·콤보 코인)")
+    @PostMapping("/review/{lv}")
+    public ResponseEntity<WritingDto.ReviewResponse> saveReview(@PathVariable int lv, @RequestBody WritingDto.ReviewRequest request,
+                                                                @AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(progressService.saveReview(userDetails.getUsername(), lv, request));
+    }
 }

@@ -38,6 +38,9 @@ public class WritingProgressService {
     private final WritingMissRepository missRepository;
     private final WritingAvatarRepository avatarRepository;
     private final WritingAvatarItemRepository avatarItemRepository;
+    private final WritingReviewRepository reviewRepository;
+    /** 복습 미션 한 번에 나오는 최대 문장 수 (원본: 많이 틀린 문장 10개) */
+    static final int MAX_REVIEW_ITEMS = 10;
     private final WritingContentService contentService;
     private final UserRepository userRepository;
     private final PointService pointService;
@@ -188,7 +191,108 @@ public class WritingProgressService {
         saidRepository.deleteByUserId(userId);
         progressRepository.deleteByUserId(userId);
         avatarItemRepository.deleteByUserId(userId);
+        reviewRepository.deleteByUserId(userId);
         avatarRepository.deleteByUserId(userId);
+    }
+
+    /** 레벨 리포트 원자료 (원본 reportData 의 입력) */
+    @Transactional(readOnly = true)
+    public WritingDto.ReportData getReport(String username, int lv) {
+        contentService.getDay(lv, 1);  // 없는 레벨이면 404
+        User user = findUser(username);
+        List<WritingDto.ReportWrong> wrongs = new ArrayList<>();
+        Map<String, com.fasterxml.jackson.databind.JsonNode> sentences = new LinkedHashMap<>();
+        for (WritingWrongLog w : wrongLogRepository.findByUserIdAndLevelNoOrderByIdAsc(user.getId(), lv)) {
+            List<String> types = w.getErrorTypes().isBlank() ? List.of() : List.of(w.getErrorTypes().split(","));
+            wrongs.add(new WritingDto.ReportWrong(w.getDayNo(), w.getSentenceIdx(), w.getAnswer(), types, w.getMode(), w.getKind()));
+            String k = w.getDayNo() + "-" + w.getSentenceIdx();
+            if (!sentences.containsKey(k)) {
+                var s = sentenceOf(lv, w.getDayNo(), w.getSentenceIdx());
+                if (s != null) sentences.put(k, s);
+            }
+        }
+        Map<String, Integer> spell = new LinkedHashMap<>();
+        Map<Integer, Integer> quiz = new TreeMap<>();
+        for (WritingMiss m : missRepository.findByUserIdAndLevelNo(user.getId(), lv)) {
+            if ("SPELL".equals(m.getKind())) spell.put(m.getItemKey(), m.getMissCount());
+            else if ("QUIZ".equals(m.getKind())) {
+                try { quiz.merge(Integer.parseInt(m.getItemKey()), m.getMissCount(), Integer::sum); } catch (NumberFormatException ignored) { }
+            }
+        }
+        Map<String, WritingDto.ReportReview> review = new LinkedHashMap<>();
+        for (WritingReview r : reviewRepository.findByUserIdAndLevelNo(user.getId(), lv)) {
+            review.put(r.getDayNo() + "-" + r.getSentenceIdx(), new WritingDto.ReportReview(r.getTries(), r.getOk()));
+        }
+        Map<Integer, Integer> best = new TreeMap<>();
+        for (WritingDayProgress p : progressRepository.findByUserIdAndLevelNo(user.getId(), lv)) {
+            if (p.getBest() != null) best.put(p.getDayNo(), p.getBest());
+        }
+        return new WritingDto.ReportData(lv, wrongs, spell, quiz, review, best, sentences);
+    }
+
+    /**
+     * 복습 미션 결과 저장 (원본 review 완료): 문장별 복습 횟수·한 번에 맞힘, 오답(kind rev), 정답·콤보 코인
+     * 문장은 실제로 있는 것만, 코인은 문항 수 기준 상한
+     */
+    public WritingDto.ReviewResponse saveReview(String username, int lv, WritingDto.ReviewRequest req) {
+        contentService.getDay(lv, 1);
+        User user = findUser(username);
+        List<WritingDto.ReviewItem> items = req.items() == null ? List.of() : req.items().stream()
+                .filter(it -> sentenceOf(lv, it.d(), it.s()) != null).distinct().limit(MAX_REVIEW_ITEMS).toList();
+        if (items.isEmpty()) throw new IllegalArgumentException("복습할 문장이 없어요");
+        LocalDateTime now = LocalDateTime.now();
+        for (WritingDto.ReviewItem it : items) {
+            WritingReview r = reviewRepository.findByUserIdAndLevelNoAndDayNoAndSentenceIdx(user.getId(), lv, it.d(), it.s())
+                    .orElseGet(() -> WritingReview.builder().user(user).levelNo(lv).dayNo(it.d()).sentenceIdx(it.s()).build());
+            r.setTries(r.getTries() + 1);
+            if (it.first()) r.setOk(r.getOk() + 1);
+            r.setLastAt(now);
+            reviewRepository.save(r);
+        }
+        Set<String> asked = new HashSet<>();
+        items.forEach(it -> asked.add(it.d() + "-" + it.s()));
+        if (req.wrongs() != null) {
+            for (WritingDto.ReviewWrong w : req.wrongs()) {
+                if (!asked.contains(w.d() + "-" + w.s())) continue;
+                String answer = w.a() == null ? "" : w.a();
+                String types = w.t() == null ? "" : String.join(",", w.t());
+                wrongLogRepository.save(WritingWrongLog.builder()
+                        .user(user).levelNo(lv).dayNo(w.d()).sentenceIdx(w.s())
+                        .answer(answer.length() > 160 ? answer.substring(0, 160) : answer)
+                        .errorTypes(types.length() > 120 ? types.substring(0, 120) : types)
+                        .mode("type").roundNo(Math.max(0, w.r())).kind("rev").build());
+            }
+            trimWrongs(user, lv);
+        }
+        int correct = Math.max(0, Math.min(req.correct() == null ? 0 : req.correct(), items.size() * MAX_CORRECT_PER_ITEM));
+        int combos = Math.max(0, Math.min(req.combos() == null ? 0 : req.combos(), (correct + COMBO_N - 1) / COMBO_N));
+        int coin = correct * ANSWER_COIN + combos * COMBO_COIN;
+        PointDto.WalletResponse wallet;
+        if (coin > 0) {
+            wallet = pointService.award(user, coin, PointHistory.Source.WRITING,
+                    String.format("복습 미션 Lv%d · 정답 %d%s", lv, correct, combos > 0 ? " · 콤보 " + combos : ""));
+        } else {
+            var w = pointService.getOrCreateWallet(user);
+            wallet = new PointDto.WalletResponse(w.getCoins(), w.getEarned());
+        }
+        return new WritingDto.ReviewResponse(coin, wallet.coins(), wallet.earned());
+    }
+
+    /** 문장 원본 (없으면 null) */
+    private com.fasterxml.jackson.databind.JsonNode sentenceOf(int lv, int day, int idx) {
+        try {
+            var s = contentService.getDay(lv, day).get("s");
+            return s != null && idx >= 0 && idx < s.size() ? s.get(idx) : null;
+        } catch (ResponseStatusException e) {
+            return null;
+        }
+    }
+
+    private void trimWrongs(User user, int lv) {
+        long over = wrongLogRepository.countByUserIdAndLevelNo(user.getId(), lv) - MAX_WRONG_LOGS;
+        if (over > 0) {
+            wrongLogRepository.deleteAllById(wrongLogRepository.findOldestIds(user.getId(), lv, PageRequest.of(0, (int) over)));
+        }
     }
 
     /** 오답 저장 (학생 × 레벨당 최근 1,500건 유지, 원본과 동일) */

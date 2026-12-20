@@ -16,4 +16,7 @@ public interface WritingWrongLogRepository extends JpaRepository<WritingWrongLog
     List<Long> findOldestIds(@Param("userId") Long userId, @Param("levelNo") Integer levelNo, Pageable pageable);
 
     void deleteByUserId(Long userId);
+
+    /** 리포트: 한 레벨의 오답 기록 (오래된 순) */
+    List<WritingWrongLog> findByUserIdAndLevelNoOrderByIdAsc(Long userId, Integer levelNo);
 }
