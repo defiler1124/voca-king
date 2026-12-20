@@ -95,7 +95,7 @@ export default function WritingTab() {
 
   return (
     <div className="wa-root">
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
         <button style={btn(view === 'students' ? '#16A085' : '#eee', view === 'students' ? '#fff' : '#555')} onClick={() => setView('students')}>👩‍🎓 학생 진도·리포트</button>
         <button style={btn(view === 'errors' ? '#16A085' : '#eee', view === 'errors' ? '#fff' : '#555')} onClick={() => setView('errors')}>🔍 오답 분석</button>
       </div>
@@ -104,7 +104,7 @@ export default function WritingTab() {
         <ErrorsView students={students} />
       ) : (
         <>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
             <h3 style={{ margin: 0, color: '#333' }}>✍️ 라이팅 학생 ({students.length}명)</h3>
             <input value={query} onChange={e => { setQuery(e.target.value); setPage(1); }} placeholder="이름·아이디 검색"
               style={{ padding: '8px 12px', border: '2px solid #eee', borderRadius: 10, fontSize: 14, minWidth: 180 }} />
