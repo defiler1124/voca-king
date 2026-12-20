@@ -412,7 +412,7 @@ export default function AdminPage() {
           </button>
           <div>
             <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800, color: '#fff' }}>
-              VOCA KING <span style={{ color: '#FFCA57' }}>Admin</span>
+              Flow English <span style={{ color: '#FFCA57' }}>Admin</span>
             </h1>
             <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.6)' }}>
               관리자 대시보드
