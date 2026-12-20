@@ -7,7 +7,10 @@
  * - authStore는 읽기만 한다
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { setSpeechDuckHandler } from '../utils/tts';
+import { bgmDuckSpeech, bgmMount, bgmSetSong, bgmUnmount, getSoundPrefs, setSoundPrefs, type SongName } from './sound';
+import { SFX } from './test/sfx';
 import { useAuthStore } from '../stores/authStore';
 import { getAvatar, getMyGroups, getWritingLevels, getWritingProgress, type AvatarState, type WritingDayProgress, type WritingLevelSummary } from './api';
 import { getMyWallet, type Wallet } from '../services/pointApi';
@@ -45,6 +48,26 @@ export default function WritingKingApp() {
       document.head.appendChild(link);
     }
   }, []);
+
+  // 배경음악: 라이팅에 있는 동안만 (원본 bgmStart · 발음 중 줄이기)
+  const [sound, setSound] = useState(getSoundPrefs);
+  useEffect(() => {
+    bgmMount();
+    setSpeechDuckHandler(bgmDuckSpeech);
+    return () => { setSpeechDuckHandler(null); bgmUnmount(); };
+  }, []);
+  const toggleSound = (k: 'bgm' | 'sfx') => {
+    setSoundPrefs({ [k]: !sound[k] });
+    setSound(getSoundPrefs());
+    if (k === 'sfx') SFX.click();
+  };
+
+  // 화면에 맞는 곡 · 초등(Lv1~6) 화면은 밝고 말랑한 분위기 (원본 bgmSetSong · gkKid)
+  const { pathname } = useLocation();
+  const song: SongName = /\/study\/speak/.test(pathname) ? 'writing' : /\/study\/test|\/review$/.test(pathname) ? 'test' : 'grammar';
+  useEffect(() => { bgmSetSong(song); }, [song]);
+  const stageLv = Number(pathname.match(/\/stage\/(\d+)/)?.[1] ?? 0);
+  const kid = /\/group\/e$/.test(pathname) || (stageLv >= 1 && stageLv <= 6);
 
   // 탭 제목 (나갈 때 원래대로)
   useEffect(() => {
@@ -91,10 +114,16 @@ export default function WritingKingApp() {
   );
 
   return (
-    <div className="writing-king">
+    <div className={`writing-king${kid ? ' wk-kid' : ''}`}>
       <header className="wk-hud">
         <div className="wk-hud-in">
-          <p className="wk-brand">Writing King<span>by 플로우어학원</span></p>
+          <div className="wk-hudl">
+            <p className="wk-brand">Writing King<span>by 플로우어학원</span></p>
+            <div className="wk-snds">
+              <button type="button" className="wk-snd" aria-pressed={sound.bgm} aria-label={`배경음악 ${sound.bgm ? '끄기' : '켜기'}`} onClick={() => toggleSound('bgm')}>BGM</button>
+              <button type="button" className="wk-snd" aria-pressed={sound.sfx} aria-label={`효과음 ${sound.sfx ? '끄기' : '켜기'}`} onClick={() => toggleSound('sfx')}>SFX</button>
+            </div>
+          </div>
           <div className="wk-hudr">
             <div className="wk-player">
               <span className="wk-plabel">플레이어:</span>

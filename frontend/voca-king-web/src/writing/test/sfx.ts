@@ -1,10 +1,14 @@
 /**
- * 셀프테스트 효과음 (원본 SFX — Web Audio 합성)
+ * 라이팅 효과음 (원본 SFX — Web Audio 합성)
+ * 효과음 끄기(SFX 버튼)는 sfxEnabled 로, 배경음악(../sound.ts)과 같은 AudioContext 사용
  */
+let sfxOn = true;
+export const setSfxEnabled = (on: boolean) => { sfxOn = on; };
+
 let AC: AudioContext | null = null;
 let noiseBuf: AudioBuffer | null = null;
 
-function ac(): AudioContext {
+export function ac(): AudioContext {
   if (!AC) {
     const C = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     AC = new C();
@@ -12,28 +16,29 @@ function ac(): AudioContext {
   if (AC.state === 'suspended') AC.resume().catch(() => {});
   return AC;
 }
-const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
+export const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
 
 function env(g: GainNode, t: number, a: number, d: number, v: number) {
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(v, t + a);
   g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
 }
-function note(f: number, t0: number, dur: number, type: OscillatorType, vol: number, slide?: number) {
+export function note(f: number, t0: number, dur: number, type: OscillatorType, vol: number, slide?: number | null, dest?: AudioNode) {
   const c = ac(), o = c.createOscillator(), g = c.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t0);
   if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
-  env(g, t0, 0.008, dur, vol); o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+  env(g, t0, 0.008, dur, vol); o.connect(g); g.connect(dest ?? c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
 }
-function noise(t0: number, dur: number, vol: number, freq: number, type: BiquadFilterType = 'highpass') {
+export function noise(t0: number, dur: number, vol: number, freq: number, type: BiquadFilterType = 'highpass', dest?: AudioNode) {
   const c = ac();
   if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const s = c.createBufferSource(); s.buffer = noiseBuf;
   const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq;
   const g = c.createGain(); env(g, t0, 0.004, dur, vol);
-  s.connect(f); f.connect(g); g.connect(c.destination); s.start(t0); s.stop(t0 + dur + 0.05);
+  s.connect(f); f.connect(g); g.connect(dest ?? c.destination); s.start(t0); s.stop(t0 + dur + 0.05);
 }
 function sfx(fn: (t: number) => void) {
+  if (!sfxOn) return;
   try { fn(ac().currentTime + 0.01); } catch { /* 소리 없이 진행 */ }
 }
 const PENTA = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96, 98, 100];

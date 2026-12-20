@@ -3,6 +3,7 @@
  * 발음은 보카킹과 같은 TTS(Azure → 브라우저 음성)를 그대로 사용
  */
 import { speak, stopSpeaking } from '../utils/tts';
+import { SFX } from './test/sfx';
 
 /* ---------- 발음 ---------- */
 
@@ -139,32 +140,9 @@ export function waitForVoice(o: VadOptions): Promise<boolean> {
 
 /* ---------- 효과음 · 콘페티 ---------- */
 
-let sfxCtx: AudioContext | null = null;
-function ctx() {
-  if (!sfxCtx) {
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    sfxCtx = new AC();
-  }
-  if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(() => {});
-  return sfxCtx;
-}
-const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
-function note(f: number, t: number, dur: number, type: OscillatorType, vol: number) {
-  const c = ctx(), o = c.createOscillator(), g = c.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
-}
-
-/** 정답 소리 (원본 SFX.ok) */
+/** 정답 소리 (원본 SFX.ok) — 효과음 끄기 설정을 따름 */
 export function sfxOk() {
-  try {
-    const t = ctx().currentTime + 0.01;
-    note(mtof(84), t, 0.1, 'triangle', 0.16);
-    note(mtof(88), t + 0.09, 0.1, 'triangle', 0.16);
-    note(mtof(91), t + 0.18, 0.32, 'triangle', 0.18);
-    note(mtof(96), t + 0.18, 0.32, 'sine', 0.06);
-  } catch { /* 소리 없이 진행 */ }
+  SFX.ok();
 }
 
 /** 이모지 콘페티 (원본 confetti) — .writing-king 안에 붙여 스타일 범위 유지 */

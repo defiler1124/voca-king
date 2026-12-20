@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { closeMic, sfxOk, speakText, stopSpeaking, wait, waitForVoice, type Mic } from '../speech';
+import { bgmHold } from '../sound';
 
 export interface EchoStep {
   text: string;      // 읽어 줄 영어
@@ -95,6 +96,9 @@ export default function EchoOverlay({ steps, micPromise, skipFirst, pauseBefore,
     if (!live()) return;
     onDone();
   };
+
+  // 창이 열려 있는 동안(듣기·말하기) 배경음악을 작게 (원본 bgmDuck)
+  useEffect(() => { bgmHold(true); return () => bgmHold(false); }, []);
 
   useEffect(() => {
     run(0);
