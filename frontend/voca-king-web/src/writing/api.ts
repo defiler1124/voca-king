@@ -167,6 +167,8 @@ export interface ReportData {
   best: Record<string, number>;
   /** "Day-문장" → 틀린 적 있는 문장 원본 */
   sentences: Record<string, WritingSentence>;
+  /** 선생님 한마디 (관리자가 작성, 없으면 빈 칸) */
+  comment: string;
 }
 export interface ReviewRequest {
   items: { d: number; s: number; first: boolean }[];
@@ -178,3 +180,8 @@ export interface ReviewRequest {
 export const getReport = async (lv: number): Promise<ReportData> => (await api.get<ReportData>(`/writing/report/${lv}`)).data;
 export const saveReview = async (lv: number, req: ReviewRequest): Promise<{ coinAwarded: number; coins: number; earned: number }> =>
   (await api.post(`/writing/review/${lv}`, req)).data;
+
+/* ---------- 스테이지 그룹 노출 (관리자가 학생별로 설정) ---------- */
+
+export interface WritingGroups { e: boolean; m: boolean; h: boolean }
+export const getMyGroups = async (): Promise<WritingGroups> => (await api.get<WritingGroups>('/writing/groups')).data;

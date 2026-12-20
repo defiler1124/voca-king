@@ -12,6 +12,7 @@ export default function GroupScreen() {
   const group = GROUPS.find(x => x.id === g);
   if (!group) return <Navigate to="/writing-king" replace />;
   const gl = levels.filter(l => l.group === group.id);
+  if (!gl.length) return <Navigate to="/writing-king" replace />;  // 숨긴 그룹
 
   return (
     <div className="wk-stack">

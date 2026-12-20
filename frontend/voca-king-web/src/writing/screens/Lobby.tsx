@@ -39,6 +39,7 @@ export default function Lobby() {
         {GROUPS.map(g => {
           let cleared = 0, total = 0, stars = 0;
           const gl = levels.filter(l => l.group === g.id);
+          if (!gl.length) return null;  // 관리자가 숨긴 그룹
           gl.forEach(l => { const s = levelStats(l, progress); cleared += s.cleared; total += s.total; stars += s.stars; });
           return (
             <Link key={g.id} to={`group/${g.id}`} className={`wk-gbtn wk-g-${g.id}`}>

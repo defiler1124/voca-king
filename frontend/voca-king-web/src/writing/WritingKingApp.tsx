@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
-import { getAvatar, getWritingLevels, getWritingProgress, type AvatarState, type WritingDayProgress, type WritingLevelSummary } from './api';
+import { getAvatar, getMyGroups, getWritingLevels, getWritingProgress, type AvatarState, type WritingDayProgress, type WritingLevelSummary } from './api';
 import { getMyWallet, type Wallet } from '../services/pointApi';
 import { WritingContext, dayKey, emptyDay } from './state';
 import Lobby from './screens/Lobby';
@@ -54,7 +54,10 @@ export default function WritingKingApp() {
   }, []);
 
   useEffect(() => {
-    getWritingLevels().then(setLevels).catch(() => setError(true));
+    // 관리자가 숨긴 그룹(초등·중등·고등)의 스테이지는 목록에서 뺌 (설정을 못 불러오면 전부 보임)
+    Promise.all([getWritingLevels(), getMyGroups().catch(() => null)])
+      .then(([all, g]) => setLevels(g && (g.e || g.m || g.h) ? all.filter(l => g[l.group]) : all))
+      .catch(() => setError(true));
     getWritingProgress()
       .then(list => setProgress(Object.fromEntries(list.map(p => [dayKey(p.lv, p.day), p]))))
       .catch(() => {});  // 진도를 못 불러와도 학습은 가능

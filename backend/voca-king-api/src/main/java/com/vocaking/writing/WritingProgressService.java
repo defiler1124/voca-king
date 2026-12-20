@@ -39,6 +39,8 @@ public class WritingProgressService {
     private final WritingAvatarRepository avatarRepository;
     private final WritingAvatarItemRepository avatarItemRepository;
     private final WritingReviewRepository reviewRepository;
+    private final WritingUserGroupsRepository groupsRepository;
+    private final WritingReportCommentRepository commentRepository;
     /** 복습 미션 한 번에 나오는 최대 문장 수 (원본: 많이 틀린 문장 10개) */
     static final int MAX_REVIEW_ITEMS = 10;
     private final WritingContentService contentService;
@@ -48,7 +50,12 @@ public class WritingProgressService {
     /** 내 진도 전체 (기록이 있는 Day만) */
     @Transactional(readOnly = true)
     public List<WritingDto.DayProgress> getMyProgress(String username) {
-        User user = findUser(username);
+        return progressOf(findUser(username));
+    }
+
+    /** 한 학생의 진도 전체 (관리자 학생 상세에서도 사용) */
+    @Transactional(readOnly = true)
+    public List<WritingDto.DayProgress> progressOf(User user) {
         Map<String, WritingDayProgress> days = new HashMap<>();
         for (WritingDayProgress p : progressRepository.findByUserId(user.getId())) {
             days.put(key(p.getLevelNo(), p.getDayNo()), p);
@@ -193,13 +200,20 @@ public class WritingProgressService {
         avatarItemRepository.deleteByUserId(userId);
         reviewRepository.deleteByUserId(userId);
         avatarRepository.deleteByUserId(userId);
+        groupsRepository.deleteByUserId(userId);
+        commentRepository.deleteByUserId(userId);
     }
 
     /** 레벨 리포트 원자료 (원본 reportData 의 입력) */
     @Transactional(readOnly = true)
     public WritingDto.ReportData getReport(String username, int lv) {
+        return reportOf(findUser(username), lv);
+    }
+
+    /** 한 학생의 레벨 리포트 원자료 + 선생님 한마디 (관리자 학생 리포트에서도 사용) */
+    @Transactional(readOnly = true)
+    public WritingDto.ReportData reportOf(User user, int lv) {
         contentService.getDay(lv, 1);  // 없는 레벨이면 404
-        User user = findUser(username);
         List<WritingDto.ReportWrong> wrongs = new ArrayList<>();
         Map<String, com.fasterxml.jackson.databind.JsonNode> sentences = new LinkedHashMap<>();
         for (WritingWrongLog w : wrongLogRepository.findByUserIdAndLevelNoOrderByIdAsc(user.getId(), lv)) {
@@ -227,7 +241,8 @@ public class WritingProgressService {
         for (WritingDayProgress p : progressRepository.findByUserIdAndLevelNo(user.getId(), lv)) {
             if (p.getBest() != null) best.put(p.getDayNo(), p.getBest());
         }
-        return new WritingDto.ReportData(lv, wrongs, spell, quiz, review, best, sentences);
+        String comment = commentRepository.findByUserIdAndLevelNo(user.getId(), lv).map(WritingReportComment::getComment).orElse("");
+        return new WritingDto.ReportData(lv, wrongs, spell, quiz, review, best, sentences, comment);
     }
 
     /**

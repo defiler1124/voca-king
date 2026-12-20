@@ -1,0 +1,24 @@
+/* 관리자 > 라이팅 탭 (wa- 접두어, .wa-root 안에서만) */
+.wa-root .wa-bulk { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; background: #f6f3fb; border: 1px solid #e6dcf5; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: 14px; color: #333; }
+.wa-root .wa-bulk label { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+.wa-root .wa-hint { font-size: 12px; color: #888; font-weight: 400; }
+.wa-root .wa-gtag, .wa-gtag { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #e8f6f1; color: #16A085; font-size: 12px; font-weight: 700; }
+.wa-gtag.wa-limited { background: #fdeee0; color: #d35400; }
+.wa-link { background: none; border: none; padding: 0; cursor: pointer; font-size: 13.5px; font-weight: 600; color: inherit; }
+.wa-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.wa-day { border: 1px solid #eee; border-radius: 10px; padding: 8px 10px; background: #fff; font-size: 12.5px; color: #999; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.wa-day b { color: #333; }
+.wa-day .wa-dt { color: #666; }
+.wa-day.wa-doing { border-color: #f5cba7; }
+.wa-day.wa-done { border-color: #a3e4d7; background: #f3fbf8; }
+.wa-day .wa-dmeta { color: #555; }
+.wa-comment { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; background: #f8f9fa; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+.wa-comment textarea { width: 100%; min-height: 70px; padding: 8px 10px; border: 2px solid #e6e6e6; border-radius: 10px; font-size: 14px; font-family: inherit; resize: vertical; box-sizing: border-box; }
+.wa-comment .wa-hint { font-size: 12px; color: #888; }
+.wa-root .wa-bars { display: flex; flex-direction: column; gap: 6px; }
+.wa-root .wa-bar { display: grid; grid-template-columns: 170px 1fr 110px; gap: 10px; align-items: center; font-size: 13px; color: #333; }
+.wa-root .wa-track { height: 14px; background: #eef2f7; border-radius: 7px; overflow: hidden; }
+.wa-root .wa-fill { height: 100%; background: #ff8a7a; border-radius: 7px; }
+.wa-root .wa-fill.wa-top { background: #ff5c5c; }
+.wa-root .wa-num { text-align: right; color: #666; }
+@media (max-width: 560px) { .wa-root .wa-bar { grid-template-columns: 110px 1fr 80px; font-size: 12px; } }

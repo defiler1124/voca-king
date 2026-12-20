@@ -61,7 +61,7 @@ public class WritingDto {
      */
     public record ReportData(int lv, List<ReportWrong> wrongs, Map<String, Integer> spell, Map<Integer, Integer> quiz,
                              Map<String, ReportReview> review, Map<Integer, Integer> best,
-                             Map<String, com.fasterxml.jackson.databind.JsonNode> sentences) {}
+                             Map<String, com.fasterxml.jackson.databind.JsonNode> sentences, String comment) {}
 
     /** 복습 미션 결과 (items: 문제로 나온 문장과 한 번에 맞혔는지) */
     public record ReviewItem(int d, int s, boolean first) {}
@@ -71,4 +71,34 @@ public class WritingDto {
     public record ReviewRequest(List<ReviewItem> items, List<ReviewWrong> wrongs, Integer correct, Integer combos) {}
 
     public record ReviewResponse(int coinAwarded, int coins, int earned) {}
+
+    /* ---------- 스테이지 그룹 노출 · 관리자 ---------- */
+
+    /** 노출 그룹 (e 초등, m 중등, h 고등) */
+    public record Groups(boolean e, boolean m, boolean h) {
+        public boolean shows(String g) { return "e".equals(g) ? e : "m".equals(g) ? m : h; }
+    }
+
+    public record GroupsRequest(List<Long> userIds, boolean e, boolean m, boolean h) {}
+
+    /** 관리자 학생 목록 한 줄 */
+    public record AdminStudent(Long userId, String username, String name, boolean active, Groups groups,
+                               int doneDays, int stars, Integer firstAcc, Integer topLevel,
+                               java.time.LocalDateTime lastStudiedAt) {}
+
+    public record AdminStudentDetail(Long userId, String username, String name, Groups groups, List<DayProgress> progress) {}
+
+    public record CommentRequest(String comment) {}
+
+    /** 진도 초기화 범위: ALL 전체, LEVEL 레벨, DAY 한 Day */
+    public record ResetRequest(String scope, Integer lv, Integer day) {}
+
+    public record ResetResponse(int days, int said, int wrongs, int misses, int reviews) {}
+
+    /** 오답 분석 */
+    public record ErrorTypeCount(String type, long count) {}
+
+    public record ErrorSentence(int lv, int day, int s, String en, String ko, long count, long students) {}
+
+    public record ErrorAnalysis(long totalWrongs, long students, List<ErrorTypeCount> types, List<ErrorSentence> sentences) {}
 }

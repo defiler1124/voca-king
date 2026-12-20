@@ -74,6 +74,10 @@
   .writing-king .wk-rp-table { font-size: 11px; min-width: 520px; }
 }
 
+/* 관리자 화면 안에 리포트만 넣을 때 (라이팅 바탕·글자색 빼기) */
+.writing-king.wk-embed { min-height: 0; background: none; color: #2b3442; color-scheme: light; font-size: 13.5px; }
+.writing-king.wk-embed .wk-rp-doc { border: 1px solid #eef2f7; }
+
 /* 인쇄: 리포트 종이만 (원본 @media print) */
 @media print {
   @page { size: A4; margin: 12mm; }

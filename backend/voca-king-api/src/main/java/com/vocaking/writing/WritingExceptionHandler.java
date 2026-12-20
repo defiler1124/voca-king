@@ -14,7 +14,7 @@ import java.util.Map;
  * ResponseStatusException(404 등)이 공용 처리기에서 500으로 바뀌지 않게 함
  */
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = WritingController.class)
+@RestControllerAdvice(assignableTypes = {WritingController.class, WritingAdminController.class})
 public class WritingExceptionHandler {
 
     @ExceptionHandler(ResponseStatusException.class)

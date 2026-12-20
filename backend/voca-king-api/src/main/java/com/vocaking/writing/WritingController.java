@@ -23,6 +23,7 @@ public class WritingController {
     private final WritingContentService contentService;
     private final WritingProgressService progressService;
     private final WritingAvatarService avatarService;
+    private final WritingAdminService adminService;
 
     /**
      * 레벨 목록
@@ -42,8 +43,10 @@ public class WritingController {
      */
     @Operation(summary = "라이팅 Day 상세", description = "문법포인트·문장·퀴즈를 조회합니다")
     @GetMapping("/levels/{lv}/days/{day}")
-    public ResponseEntity<JsonNode> getDay(@PathVariable int lv, @PathVariable int day) {
-        return ResponseEntity.ok(contentService.getDay(lv, day));
+    public ResponseEntity<JsonNode> getDay(@PathVariable int lv, @PathVariable int day, @AuthenticationPrincipal UserDetails userDetails) {
+        JsonNode node = contentService.getDay(lv, day);
+        adminService.checkVisible(userDetails.getUsername(), lv);  // 숨긴 그룹 스테이지는 403
+        return ResponseEntity.ok(node);
     }
 
     /**
@@ -126,5 +129,11 @@ public class WritingController {
     public ResponseEntity<WritingDto.ReviewResponse> saveReview(@PathVariable int lv, @RequestBody WritingDto.ReviewRequest request,
                                                                 @AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.ok(progressService.saveReview(userDetails.getUsername(), lv, request));
+    }
+
+    @Operation(summary = "내 스테이지 그룹 노출 설정 (e 초등, m 중등, h 고등)")
+    @GetMapping("/groups")
+    public ResponseEntity<WritingDto.Groups> getMyGroups(@AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(adminService.myGroups(userDetails.getUsername()));
     }
 }

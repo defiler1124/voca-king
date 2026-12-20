@@ -2,7 +2,7 @@
  * 관리자 페이지
  * 레벨/Day/단어 관리 + 회원관리 + 학습통계
  */
-import { useEffect, useState, FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { useWordStore } from '../stores/wordStore';
@@ -32,8 +32,10 @@ import type { Word, Level, Day } from '../types';
 import type { AdminUser, UserStats, UserDetailStats, OverallStats, UserProgressResponse, ProgressDetailResponse } from '../services/api';
 import Pagination, { PAGE_SIZE } from './admin/Pagination';
 import PointsTab from './admin/PointsTab';
+// 라이팅 관리는 탭을 열 때만 내려받음 (보카킹 관리 화면 로딩에 영향 없음)
+const WritingTab = lazy(() => import('./admin/WritingTab'));
 
-type AdminTab = 'levels' | 'days' | 'words' | 'users' | 'stats' | 'progress' | 'points';
+type AdminTab = 'levels' | 'days' | 'words' | 'users' | 'stats' | 'progress' | 'points' | 'writing';
 
 export default function AdminPage() {
   const { user, logout } = useAuthStore();
@@ -452,6 +454,7 @@ export default function AdminPage() {
           { key: 'stats', label: '📈 통계', color: '#3498DB' },
           { key: 'progress', label: '🎮 게임진도', color: '#27AE60' },
           { key: 'points', label: '🪙 코인', color: '#F39C12' },
+          { key: 'writing', label: '✍️ 라이팅', color: '#16A085' },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -889,6 +892,12 @@ export default function AdminPage() {
 
           {/* 코인 관리 */}
           {activeTab === 'points' && <PointsTab />}
+
+          {activeTab === 'writing' && (
+            <Suspense fallback={<p style={{ color: '#999' }}>라이팅 관리 화면을 불러오는 중…</p>}>
+              <WritingTab />
+            </Suspense>
+          )}
 
           {/* 레벨 관리 */}
           {activeTab === 'levels' && (
