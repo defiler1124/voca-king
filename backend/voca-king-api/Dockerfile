@@ -4,10 +4,11 @@
 # Railway, Render 등 컨테이너 기반 배포용
 
 # 빌드 스테이지
-FROM gradle:8.5-jdk17 AS build
+# Gradle 버전은 저장소의 gradle wrapper(gradle/wrapper/gradle-wrapper.properties)를 따름
+FROM eclipse-temurin:17-jdk AS build
 WORKDIR /app
 COPY . .
-RUN gradle build -x test --no-daemon
+RUN chmod +x gradlew && ./gradlew bootJar --no-daemon
 
 # 실행 스테이지
 FROM eclipse-temurin:17-jre-alpine

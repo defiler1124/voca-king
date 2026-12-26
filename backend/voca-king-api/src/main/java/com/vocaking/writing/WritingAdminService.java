@@ -1,6 +1,6 @@
 package com.vocaking.writing;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.vocaking.entity.User;
 import com.vocaking.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -183,7 +183,7 @@ public class WritingAdminService {
                     int lv = Integer.parseInt(p[0]), day = Integer.parseInt(p[1]), s = Integer.parseInt(p[2]);
                     JsonNode node = sentence(lv, day, s);
                     if (node == null) return;
-                    sentList.add(new WritingDto.ErrorSentence(lv, day, s, node.path("en").asText(), node.path("ko").asText(),
+                    sentList.add(new WritingDto.ErrorSentence(lv, day, s, node.path("en").asString(), node.path("ko").asString(),
                             e.getValue()[0], sentStudents.get(e.getKey()).size()));
                 });
         return new WritingDto.ErrorAnalysis(logs.size(), students.size(), typeList, sentList);

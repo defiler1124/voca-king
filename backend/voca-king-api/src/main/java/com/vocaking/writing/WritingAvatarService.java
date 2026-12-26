@@ -1,8 +1,8 @@
 package com.vocaking.writing;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.vocaking.entity.User;
 import com.vocaking.point.PointDto;
 import com.vocaking.point.PointHistory;
@@ -94,7 +94,7 @@ public class WritingAvatarService {
             try {
                 Map<String, String> saved = mapper.readValue(a.getLook(), new TypeReference<Map<String, String>>() {});
                 saved.forEach((c, id) -> { if (catalog.find(c, id).isPresent()) look.put(c, id); });
-            } catch (JsonProcessingException ignored) {
+            } catch (JacksonException ignored) {
                 // 깨진 값이면 기본값
             }
         });
@@ -105,7 +105,7 @@ public class WritingAvatarService {
         String json;
         try {
             json = mapper.writeValueAsString(look);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
         WritingAvatar a = avatarRepository.findByUserId(user.getId())

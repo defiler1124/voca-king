@@ -1,7 +1,7 @@
 package com.vocaking.writing;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -25,12 +25,12 @@ public class AvatarCatalog {
     public AvatarCatalog(ObjectMapper mapper) throws IOException {
         try (InputStream in = new ClassPathResource("writing/avatar-items.json").getInputStream()) {
             JsonNode root = mapper.readTree(in);
-            root.get("default").fields().forEachRemaining(e -> defaults.put(e.getKey(), e.getValue().asText()));
-            root.get("categories").fields().forEachRemaining(c -> {
-                labels.put(c.getKey(), c.getValue().get("label").asText());
+            root.get("default").properties().forEach(e -> defaults.put(e.getKey(), e.getValue().asString()));
+            root.get("categories").properties().forEach(c -> {
+                labels.put(c.getKey(), c.getValue().get("label").asString());
                 Map<String, Item> m = new LinkedHashMap<>();
                 for (JsonNode it : c.getValue().get("items")) {
-                    m.put(it.get("id").asText(), new Item(c.getKey(), it.get("id").asText(), it.get("name").asText(), it.get("price").asInt()));
+                    m.put(it.get("id").asString(), new Item(c.getKey(), it.get("id").asString(), it.get("name").asString(), it.get("price").asInt()));
                 }
                 items.put(c.getKey(), m);
             });

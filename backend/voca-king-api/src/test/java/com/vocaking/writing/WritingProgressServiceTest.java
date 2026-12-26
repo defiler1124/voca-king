@@ -6,8 +6,8 @@ import com.vocaking.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -166,7 +166,7 @@ class WritingProgressServiceTest {
         assertEquals(List.of("case", "punct"), r.wrongs().get(1).t());
         assertEquals(2, r.spell().get("I am"));
         assertEquals(88, r.best().get(1));                 // 7/8 → 88%
-        assertEquals("We are students.", r.sentences().get("1-5").get("en").asText());
+        assertEquals("We are students.", r.sentences().get("1-5").get("en").asString());
         assertTrue(r.review().isEmpty());
     }
 

@@ -215,7 +215,7 @@ public class WritingProgressService {
     public WritingDto.ReportData reportOf(User user, int lv) {
         contentService.getDay(lv, 1);  // 없는 레벨이면 404
         List<WritingDto.ReportWrong> wrongs = new ArrayList<>();
-        Map<String, com.fasterxml.jackson.databind.JsonNode> sentences = new LinkedHashMap<>();
+        Map<String, tools.jackson.databind.JsonNode> sentences = new LinkedHashMap<>();
         for (WritingWrongLog w : wrongLogRepository.findByUserIdAndLevelNoOrderByIdAsc(user.getId(), lv)) {
             List<String> types = w.getErrorTypes().isBlank() ? List.of() : List.of(w.getErrorTypes().split(","));
             wrongs.add(new WritingDto.ReportWrong(w.getDayNo(), w.getSentenceIdx(), w.getAnswer(), types, w.getMode(), w.getKind()));
@@ -294,7 +294,7 @@ public class WritingProgressService {
     }
 
     /** 문장 원본 (없으면 null) */
-    private com.fasterxml.jackson.databind.JsonNode sentenceOf(int lv, int day, int idx) {
+    private tools.jackson.databind.JsonNode sentenceOf(int lv, int day, int idx) {
         try {
             var s = contentService.getDay(lv, day).get("s");
             return s != null && idx >= 0 && idx < s.size() ? s.get(idx) : null;

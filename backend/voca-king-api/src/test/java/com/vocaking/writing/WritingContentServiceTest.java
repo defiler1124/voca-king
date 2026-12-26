@@ -1,7 +1,7 @@
 package com.vocaking.writing;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
@@ -39,9 +39,9 @@ class WritingContentServiceTest {
     @Test
     void Day_상세는_원본_형식이다() {
         JsonNode day = service.getDay(1, 1);
-        assertEquals("be동사 am / is / are", day.get("t").asText());
+        assertEquals("be동사 am / is / are", day.get("t").asString());
         assertEquals(8, day.get("s").size());
-        assertTrue(day.get("g").asText().contains("Grammar Point"));
+        assertTrue(day.get("g").asString().contains("Grammar Point"));
         assertEquals(10, service.getDay(9, 1).get("q").size());
     }
 

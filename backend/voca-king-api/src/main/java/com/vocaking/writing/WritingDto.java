@@ -61,7 +61,7 @@ public class WritingDto {
      */
     public record ReportData(int lv, List<ReportWrong> wrongs, Map<String, Integer> spell, Map<Integer, Integer> quiz,
                              Map<String, ReportReview> review, Map<Integer, Integer> best,
-                             Map<String, com.fasterxml.jackson.databind.JsonNode> sentences, String comment) {}
+                             Map<String, tools.jackson.databind.JsonNode> sentences, String comment) {}
 
     /** 복습 미션 결과 (items: 문제로 나온 문장과 한 번에 맞혔는지) */
     public record ReviewItem(int d, int s, boolean first) {}

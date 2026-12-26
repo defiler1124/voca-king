@@ -1,7 +1,7 @@
 package com.vocaking.writing;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -52,13 +52,13 @@ public class WritingContentService {
             JsonNode dayNodes = level.get("days");
             for (int i = 0; i < dayNodes.size(); i++) {
                 JsonNode d = dayNodes.get(i);
-                days.add(new WritingDto.DaySummary(i + 1, d.get("t").asText(), d.get("s").size(), d.has("q")));
+                days.add(new WritingDto.DaySummary(i + 1, d.get("t").asString(), d.get("s").size(), d.has("q")));
             }
             result.add(new WritingDto.LevelSummary(
                     lv,
-                    level.get("emoji").asText(),
-                    level.get("color").asText(),
-                    level.get("desc").asText(),
+                    level.get("emoji").asString(),
+                    level.get("color").asString(),
+                    level.get("desc").asString(),
                     groupOf(lv),
                     days));
         }
